@@ -21,7 +21,7 @@
     "dev:api": "npm run dev -w @learnapy/content-api",
     "dev:worker": "npm run dev -w @learnapy/content-worker",
     "dev:web": "npm run dev -w @learnapy/admin-web",
-    "emulators": "firebase emulators:start --project demo-learnapy-cms",
+    "emulators": "firebase emulators:start --project demo-learnapy-cms --only auth,firestore,storage",
     "seed": "tsx --conditions=@learnapy/source scripts/seed-emulators.ts",
     "seed:wait": "tsx --conditions=@learnapy/source scripts/seed-emulators.ts --wait",
     "lint": "eslint .",
