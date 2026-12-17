@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, Outlet, useMatches } from "react-router";
 import { Breadcrumbs, Dialog, DialogContent, DialogDescription, DialogTitle, type BreadcrumbItem } from "@learnapy/ui";
-import { useOptionalWorkspace, type useSession } from "../session/session";
+import { useOptionalWorkspace } from "../session/session";
 import { Header } from "./header";
 import { SidebarNav } from "./sidebar";
 
@@ -13,8 +13,6 @@ export interface CrumbContext {
 export interface RouteHandle {
   crumb?: (ctx: CrumbContext) => BreadcrumbItem;
 }
-
-export type Session = ReturnType<typeof useSession>;
 
 function useBreadcrumbs(): BreadcrumbItem[] {
   const matches = useMatches();

@@ -21,8 +21,7 @@ export const baseEnvShape = {
   FIREBASE_STORAGE_EMULATOR_HOST: z.string().optional(),
 };
 
-const baseEnvSchema = z.object(baseEnvShape);
-type BaseEnv = z.infer<typeof baseEnvSchema>;
+type BaseEnv = z.infer<z.ZodObject<typeof baseEnvShape>>;
 
 /**
  * Safety rails shared by every service:
