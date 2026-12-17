@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Learnapy Content Studio — deny-by-default.
+// Media access is mediated by services/content-api (signed URLs, Phase 3).
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "learnapy-cms",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Learnapy Content Studio — headless educational CMS",
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "workspaces": [
+    "packages/domain",
+    "packages/content-contracts",
+    "packages/server-core",
+    "packages/ui",
+    "services/content-api",
+    "services/content-worker",
+    "apps/admin-web"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n emulators,seed,api,worker,web -c magenta,yellow,cyan,blue,green \"npm:emulators\" \"npm:seed:wait\" \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
+    "dev:api": "npm run dev -w @learnapy/content-api",
+    "dev:worker": "npm run dev -w @learnapy/content-worker",
+    "dev:web": "npm run dev -w @learnapy/admin-web",
+    "emulators": "firebase emulators:start --project demo-learnapy-cms",
+    "seed": "tsx --conditions=@learnapy/source scripts/seed-emulators.ts",
+    "seed:wait": "tsx --conditions=@learnapy/source scripts/seed-emulators.ts --wait",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tests/tsconfig.json --noEmit && tsc -p scripts/tsconfig.json --noEmit",
+    "test": "npm run test --workspaces --if-present",
+    "test:integration": "firebase emulators:exec --project demo-learnapy-cms --only auth,firestore,storage \"vitest run --config tests/integration/vitest.config.ts\"",
+    "test:e2e": "firebase emulators:exec --project demo-learnapy-cms --only auth,firestore \"playwright test --config tests/e2e/playwright.config.ts\"",
+    "build": "npm run build --workspaces --if-present",
+    "clean": "rm -rf packages/*/dist services/*/dist apps/*/dist"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.10.0",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
+    "firebase-tools": "^16.0.1",
+    "globals": "^17.15.0",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "@firebase/util": false,
+    "protobufjs": false,
+    "re2": false
+  }
+}
