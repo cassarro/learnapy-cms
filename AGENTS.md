@@ -28,10 +28,10 @@ Guidance for humans and AI agents working in this repository.
 | E2E (emulators + Playwright) | `npm run test:e2e` |
 | Build | `npm run build` |
 
-Java 21+ is required for the Firebase emulators.
+Node 24.12+ and Java 25+ (required by firebase-tools 16 for the emulators).
 
 ## Conventions
-- TypeScript strict everywhere; ESM; Node 22.
+- TypeScript strict everywhere; ESM; Node 24.
 - Relative imports in packages/services use `.js` extensions (NodeNext).
 - Workspace packages export a `@learnapy/source` condition for dev; production uses `dist/`.
 - UI components live in `packages/ui`; app-specific composition in `apps/admin-web/src`.

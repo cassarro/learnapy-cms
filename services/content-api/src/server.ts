@@ -15,7 +15,11 @@ function main(): void {
     throw err;
   }
   const deps = buildDeps(config);
-  const server = createApp(deps).listen(config.PORT, () => {
+  const server = createApp(deps).listen(config.PORT, (err?: Error) => {
+    if (err) {
+      deps.logger.fatal({ err }, "content-api failed to start");
+      process.exit(1);
+    }
     deps.logger.info({ port: config.PORT, appEnv: config.APP_ENV, projectId: config.FIREBASE_PROJECT_ID }, "content-api listening");
   });
 

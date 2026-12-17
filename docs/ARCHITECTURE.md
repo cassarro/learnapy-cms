@@ -66,12 +66,15 @@ Middleware order: `helmet` → correlation ID → request logger → CORS allowl
 | `GET /v1/me` | token | any active membership or platform admin |
 | `GET /v1/workspaces/:id` | token | `workspace.read` |
 | `GET /v1/workspaces/:id/members` | token | `members.read` |
+| `POST /v1/workspaces/:id/members` (by email of an existing Auth user) | token | `members.manage` |
 | `PUT /v1/workspaces/:id/members/:uid` | token | `members.manage` |
 | `DELETE /v1/workspaces/:id/members/:uid` | token | `members.manage` |
 | `GET /v1/workspaces/:id/audit-events` | token | `audit.read` |
 | `GET /v1/platform/organisations` | token | `platform.manage` |
 | `POST /v1/platform/organisations` | token | `platform.manage` |
 | `POST /v1/platform/organisations/:orgId/workspaces` | token | `platform.manage` |
+
+All `/v1` routes are also served under `/api/v1` so the Hosting rewrite needs no path rewriting.
 
 Layers: `routes` (HTTP + validation) → `services/authorization` (policy) → `repositories` (Firestore). Repositories are interfaces so policy and route logic are unit-testable without emulators.
 

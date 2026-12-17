@@ -24,7 +24,13 @@ function main(): void {
     handlers: new Map<string, TaskHandler>(),
     readinessChecks: { firestore: () => checkFirestore(firebase.firestore) },
   });
-  const server = app.listen(config.PORT, () => logger.info({ port: config.PORT, appEnv: config.APP_ENV }, "content-worker listening"));
+  const server = app.listen(config.PORT, (err?: Error) => {
+    if (err) {
+      logger.fatal({ err }, "content-worker failed to start");
+      process.exit(1);
+    }
+    logger.info({ port: config.PORT, appEnv: config.APP_ENV }, "content-worker listening");
+  });
   const shutdown = () => server.close(() => process.exit(0));
   process.on("SIGTERM", shutdown);
   process.on("SIGINT", shutdown);

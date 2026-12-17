@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "true"
+
+jobs:
+  checks:
+    name: Lint, typecheck, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Check bundle contains no private credentials
+        run: |
+          if grep -rIlE "BEGIN (RSA |EC )?PRIVATE KEY|\"private_key\"|client_secret" apps/admin-web/dist; then
+            echo "Possible secret found in browser bundle" && exit 1
+          fi
+
+  emulator-tests:
+    name: Auth/authz, rules and e2e tests (Firebase emulators)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - run: npm ci --no-audit --no-fund
+      - name: Cache Firebase emulators
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:integration
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-results
+          path: |
+            playwright-report
+            test-results
+            tests/e2e/.artifacts
+          if-no-files-found: ignore
+
+  container-images:
+    name: Build service images (no push)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f services/content-api/Dockerfile -t learnapy/content-api:ci .
+      - run: docker build -f services/content-worker/Dockerfile -t learnapy/content-worker:ci .
+      - name: Smoke-test API image refuses invalid production config
+        run: |
+          set +e
+          docker run --rm -e APP_ENV=prod -e FIREBASE_PROJECT_ID=learnapy-cms-prod -e FIRESTORE_EMULATOR_HOST=x:1 learnapy/content-api:ci
+          test $? -eq 1

@@ -17,7 +17,7 @@
     "apps/admin-web"
   ],
   "scripts": {
-    "dev": "concurrently -k -n emulators,seed,api,worker,web -c magenta,yellow,cyan,blue,green \"npm:emulators\" \"npm:seed:wait\" \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
+    "dev": "concurrently --kill-others-on-fail -n emulators,seed,api,worker,web -c magenta,yellow,cyan,blue,green \"npm:emulators\" \"npm:seed:wait\" \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
     "dev:api": "npm run dev -w @learnapy/content-api",
     "dev:worker": "npm run dev -w @learnapy/content-worker",
     "dev:web": "npm run dev -w @learnapy/admin-web",
