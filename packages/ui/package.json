@@ -9,7 +9,7 @@
       "@learnapy/source": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./styles.css": "./src/styles/globals.css"
+    "./tokens.css": "./src/styles/tokens.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",

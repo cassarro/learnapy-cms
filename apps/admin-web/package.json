@@ -4,11 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
-    "preview": "vite preview",
+    "dev": "vite --mode emulator",
+    "build": "tsc -p tsconfig.json --noEmit && vite build --mode emulator",
+    "preview": "vite preview --mode emulator",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:dev": "vite build --mode dev",
+    "build:staging": "vite build --mode staging",
+    "build:prod": "vite build --mode prod"
   },
   "dependencies": {
     "@learnapy/content-contracts": "0.1.0",

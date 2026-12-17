@@ -20,3 +20,4 @@ tests/e2e/.artifacts/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+!apps/admin-web/.env.emulator
