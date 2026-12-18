@@ -1,6 +1,8 @@
 node_modules/
 dist/
 coverage/
+# Source modules named "coverage" (the curriculum coverage engine) are code, not test output.
+!**/src/coverage/
 *.tsbuildinfo
 .env
 .env.*
