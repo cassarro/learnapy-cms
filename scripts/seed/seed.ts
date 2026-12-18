@@ -1,4 +1,4 @@
-import { getApps, initializeApp } from "firebase-admin/app";
+import { getApps, initializeApp, type App } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { membershipId } from "@learnapy/domain";
@@ -7,6 +7,7 @@ import { SEED_ORGANISATIONS, SEED_PASSWORD, SEED_PROJECT_ID, SEED_USERS, SEED_WO
 export const EMULATOR_DEFAULTS = {
   FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9099",
   FIRESTORE_EMULATOR_HOST: "127.0.0.1:8085",
+  FIREBASE_STORAGE_EMULATOR_HOST: "127.0.0.1:9199",
 };
 
 /** Point the Admin SDK at the emulators and refuse to run against anything else. */
@@ -20,13 +21,14 @@ export function ensureEmulatorEnv(projectId = SEED_PROJECT_ID): void {
 
 export async function waitForEmulators(timeoutMs = 120_000): Promise<void> {
   ensureEmulatorEnv();
-  const urls = [`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/`, `http://${process.env.FIRESTORE_EMULATOR_HOST}/`];
+  const urls = [`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/`, `http://${process.env.FIRESTORE_EMULATOR_HOST}/`, `http://${process.env.FIREBASE_STORAGE_EMULATOR_HOST}/`];
   const deadline = Date.now() + timeoutMs;
   for (const url of urls) {
     for (;;) {
       try {
-        const res = await fetch(url);
-        if (res.ok) break;
+        // Any HTTP response means the emulator is listening (Storage answers 501 at its root).
+        await fetch(url);
+        break;
       } catch {
         // not up yet
       }
@@ -42,6 +44,12 @@ export async function resetEmulators(projectId = SEED_PROJECT_ID): Promise<void>
   const fs = process.env.FIRESTORE_EMULATOR_HOST;
   await fetch(`http://${auth}/emulator/v1/projects/${projectId}/accounts`, { method: "DELETE" });
   await fetch(`http://${fs}/emulator/v1/projects/${projectId}/databases/(default)/documents`, { method: "DELETE" });
+  const storage = process.env.FIREBASE_STORAGE_EMULATOR_HOST;
+  if (storage) await fetch(`http://${storage}/internal/reset`, { method: "POST" }).catch(() => undefined);
+}
+
+export function seedApp(projectId = SEED_PROJECT_ID): App {
+  return getApps().find((a) => a.name === "seed") ?? initializeApp({ projectId }, "seed");
 }
 
 export async function seedEmulators(opts: { reset?: boolean; projectId?: string } = {}): Promise<void> {
@@ -49,7 +57,7 @@ export async function seedEmulators(opts: { reset?: boolean; projectId?: string 
   ensureEmulatorEnv(projectId);
   if (opts.reset) await resetEmulators(projectId);
 
-  const app = getApps().find((a) => a.name === "seed") ?? initializeApp({ projectId }, "seed");
+  const app = seedApp(projectId);
   const auth = getAuth(app);
   const db = getFirestore(app);
   const now = Timestamp.now();
@@ -71,6 +79,9 @@ export async function seedEmulators(opts: { reset?: boolean; projectId?: string 
       await auth.updateUser(u.uid, props);
     } catch {
       await auth.createUser({ uid: u.uid, ...props });
+    }
+    if (u.platformRoles?.length) {
+      batch.set(db.collection("platformRoles").doc(u.uid), { uid: u.uid, email: u.email, roles: u.platformRoles, grantedAt: now, grantedBy: "seed" });
     }
     if (u.platformAdmin) {
       batch.set(db.collection("platformAdmins").doc(u.uid), { uid: u.uid, email: u.email, grantedAt: now, grantedBy: "seed" });

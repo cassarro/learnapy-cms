@@ -1,4 +1,4 @@
-import type { ScopeType, WorkspaceRole } from "@learnapy/domain";
+import type { PlatformRole, ScopeType, WorkspaceRole } from "@learnapy/domain";
 
 /**
  * Synthetic seed data for the local emulators ONLY. No real people, schools or
@@ -15,6 +15,8 @@ export interface SeedUser {
   displayName: string;
   emailVerified: boolean;
   platformAdmin?: boolean;
+  /** Curriculum roles (platformRoles/{uid}); platform_admin is granted only via platformAdmins. */
+  platformRoles?: Exclude<PlatformRole, "platform_admin">[];
   memberships: { scopeType: ScopeType; scopeId: string; organisationId: string; roles: WorkspaceRole[] }[];
 }
 
@@ -66,6 +68,17 @@ export const SEED_USERS: SeedUser[] = [
     emailVerified: true,
     memberships: [{ scopeType: "organisation", scopeId: "org-synthetic-demo", organisationId: "org-synthetic-demo", roles: ["publisher"] }],
   },
+  { key: "curriculum", uid: "seed-curriculum-admin", email: "curriculum@learnapy.test", displayName: "Charlie Curriculum", emailVerified: true, platformRoles: ["curriculum_admin"], memberships: [] },
+  { key: "curriculumreviewer", uid: "seed-curriculum-reviewer", email: "curriculum-reviewer@learnapy.test", displayName: "Corin Curriculum-Reviewer", emailVerified: true, platformRoles: ["curriculum_reviewer"], memberships: [] },
+  {
+    key: "orgadmin",
+    uid: "seed-orgadmin",
+    email: "orgadmin@learnapy.test",
+    displayName: "Olive Org-Admin",
+    emailVerified: true,
+    memberships: [{ scopeType: "organisation", scopeId: "org-synthetic-demo", organisationId: "org-synthetic-demo", roles: ["organisation_admin"] }],
+  },
+  { key: "viewer", uid: "seed-viewer", email: "viewer@learnapy.test", displayName: "Vic Viewer", emailVerified: true, memberships: [{ ...MATHS, roles: ["viewer"] }] },
   { key: "noaccess", uid: "seed-noaccess", email: "noaccess@learnapy.test", displayName: "Nico No-Access", emailVerified: true, memberships: [] },
   { key: "unverified", uid: "seed-unverified", email: "unverified@learnapy.test", displayName: "Uma Unverified", emailVerified: false, memberships: [{ ...MATHS, roles: ["content_creator"] }] },
 ];
@@ -75,3 +88,9 @@ export function seedUser(key: string): SeedUser {
   if (!user) throw new Error(`Unknown seed user ${key}`);
   return user;
 }
+
+/** Which official curricula each synthetic workspace has selected. */
+export const SEED_CURRICULUM_LINKS: Record<string, string[]> = {
+  "ws-primary-maths": ["mt-lof--mathematics--years-7-8", "mt-lof--maltese--years-7-8"],
+  "ws-primary-science": ["mt-lof--science--years-7-8"],
+};
