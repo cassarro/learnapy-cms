@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { Navigate, Outlet, useLocation, useParams } from "react-router";
-import { Lock } from "lucide-react";
 import { EmptyState } from "@learnapy/ui";
 import { useAuth } from "../auth/auth-context";
+import { Mascot } from "../components/brand";
 import { FullPageSpinner, ErrorState } from "../components/states";
 import { ApiError } from "../lib/api";
 import { AppShell } from "../layout/app-shell";
@@ -64,7 +64,7 @@ export function WorkspaceRoute() {
     return (
       <AppShell>
         <EmptyState
-          icon={Lock}
+          illustration={<Mascot pose="worried" size={120} />}
           title="Workspace unavailable"
           description="This workspace does not exist or you have not been granted access to it. Choose another workspace from the selector above."
         />
@@ -87,7 +87,9 @@ export function PlatformRoute() {
         <AppShell />
       ) : (
         <AppShell>
-          <EmptyState icon={Lock} title="Platform administrators only" description="You do not have permission to manage organisations." />
+          <EmptyState
+            illustration={<Mascot pose="worried" size={120} />}
+            title="Platform administrators only" description="You do not have permission to manage organisations." />
         </AppShell>
       )}
     </WorkspaceProvider>

@@ -20,14 +20,14 @@ export function Breadcrumbs({
 }) {
   return (
     <nav aria-label="Breadcrumb" className={cn("min-w-0", className)}>
-      <ol className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+      <ol className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-muted-foreground">
         {items.map((item, i) => {
           const last = i === items.length - 1;
           return (
             <li key={`${item.label}-${i}`} className="flex min-w-0 items-center gap-1.5">
-              {i > 0 ? <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" /> : null}
+              {i > 0 ? <ChevronRight className="size-4 shrink-0" strokeWidth={2.2} aria-hidden="true" /> : null}
               {last || !item.href ? (
-                <span className={cn("truncate", last && "font-medium text-foreground")} aria-current={last ? "page" : undefined}>
+                <span className={cn("truncate", last && "font-bold text-foreground")} aria-current={last ? "page" : undefined}>
                   {item.label}
                 </span>
               ) : (
@@ -53,19 +53,35 @@ export function PageHeader({
   eyebrow?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="grid min-w-0 gap-1">
-        {eyebrow ? <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{eyebrow}</div> : null}
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
-        {description ? <p className="max-w-3xl text-sm text-muted-foreground">{description}</p> : null}
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="grid min-w-0 gap-1.5">
+        {eyebrow ? <div className="text-xs font-extrabold uppercase tracking-[0.06em] text-grow-text">{eyebrow}</div> : null}
+        <h1 className="text-[clamp(1.5rem,3vw,2rem)] font-extrabold leading-tight tracking-[-0.02em] text-foreground">{title}</h1>
+        {description ? <p className="max-w-3xl text-base text-muted-foreground">{description}</p> : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap gap-3">{actions}</div> : null}
     </div>
   );
 }
 
 export function Toaster() {
-  return <SonnerToaster position="top-right" richColors closeButton toastOptions={{ duration: 5000 }} />;
+  return (
+    <SonnerToaster
+      position="top-right"
+      closeButton
+      toastOptions={{
+        duration: 5000,
+        classNames: {
+          toast: "!rounded-lg !border-2 !font-sans !text-sm !font-semibold !shadow-overlay",
+          success: "!border-grow-border !bg-grow-soft !text-grow-text",
+          error: "!border-danger-border !bg-danger-soft !text-danger-text",
+          info: "!border-sky !bg-sky-soft !text-sky-text",
+          warning: "!border-warning !bg-warning-soft !text-warning-text",
+          closeButton: "!border-2 !border-border !bg-surface !text-muted-foreground",
+        },
+      }}
+    />
+  );
 }
 
 export { toast } from "sonner";

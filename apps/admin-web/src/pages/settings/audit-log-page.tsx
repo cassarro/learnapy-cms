@@ -1,5 +1,5 @@
-import { ScrollText } from "lucide-react";
 import { Alert, Badge, Button, Card, EmptyState, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@learnapy/ui";
+import { Mascot } from "../../components/brand";
 import { ErrorState, TableSkeleton } from "../../components/states";
 import { useAuditEvents } from "../../hooks/queries";
 import { auditActionLabel, formatDateTime } from "../../lib/format";
@@ -18,7 +18,7 @@ export function AuditLogPage() {
 
   return (
     <div className="grid gap-4">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-base text-muted-foreground">
         Security-relevant actions in this workspace, newest first. Each entry has a reference ID that matches server logs.
       </p>
       <Card className="overflow-hidden">
@@ -29,7 +29,9 @@ export function AuditLogPage() {
             <ErrorState error={audit.error} onRetry={() => audit.refetch()} />
           </div>
         ) : events.length === 0 ? (
-          <EmptyState icon={ScrollText} title="No audit events yet" description="Membership changes and access denials will appear here." className="border-0" />
+          <EmptyState
+            illustration={<Mascot pose="peek" size={96} />}
+            title="No audit events yet" description="Membership changes and access denials will appear here." className="rounded-none border-0 bg-transparent" />
         ) : (
           <Table>
             <TableHeader>
@@ -48,7 +50,7 @@ export function AuditLogPage() {
                     <time dateTime={e.occurredAt}>{formatDateTime(e.occurredAt)}</time>
                   </TableCell>
                   <TableCell>
-                    <p className="font-medium">{auditActionLabel(e.action)}</p>
+                    <p className="font-bold">{auditActionLabel(e.action)}</p>
                     {typeof e.metadata["permission"] === "string" ? (
                       <p className="font-mono text-xs text-muted-foreground">{e.metadata["permission"]}</p>
                     ) : null}
@@ -66,7 +68,7 @@ export function AuditLogPage() {
       </Card>
       {audit.hasNextPage ? (
         <div className="flex justify-center">
-          <Button variant="outline" loading={audit.isFetchingNextPage} onClick={() => audit.fetchNextPage()}>
+          <Button variant="secondary" loading={audit.isFetchingNextPage} onClick={() => audit.fetchNextPage()}>
             Load more
           </Button>
         </div>

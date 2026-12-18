@@ -10,7 +10,7 @@ function SignOutButton() {
   const navigate = useNavigate();
   return (
     <Button
-      variant="outline"
+      variant="secondary"
       onClick={async () => {
         await signOut();
         navigate("/sign-in", { replace: true });
@@ -24,7 +24,7 @@ function SignOutButton() {
 export function NoAccessPage() {
   const { user } = useAuth();
   return (
-    <AuthLayout title="No access yet" description={`Signed in as ${user?.email ?? "unknown"}`}>
+    <AuthLayout title="No access yet" mascot="worried" description={`Signed in as ${user?.email ?? "unknown"}`}>
       <div className="grid gap-4">
         <Alert variant="warning" title="Your account has not been granted access to Content Studio">
           Content Studio access is managed separately from the Learnapy Learning App. Ask a Platform Administrator or your workspace's
@@ -40,7 +40,7 @@ export function VerifyEmailPage() {
   const { user, resendVerification } = useAuth();
   const [sending, setSending] = useState(false);
   return (
-    <AuthLayout title="Verify your email" description={`Signed in as ${user?.email ?? "unknown"}`}>
+    <AuthLayout title="Verify your email" mascot="encouraging" description={`Signed in as ${user?.email ?? "unknown"}`}>
       <div className="grid gap-4">
         <Alert variant="warning" title="Email address not verified">
           For security, Content Studio requires a verified email address. Open the verification link we sent you, then sign in again.

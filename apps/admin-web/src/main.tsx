@@ -7,6 +7,7 @@ import { AuthProvider } from "./auth/auth-context";
 import { config, configError } from "./config";
 import { getFirebase } from "./lib/firebase";
 import { createRouter } from "./routes/router";
+import "@fontsource-variable/lexend/wght.css";
 import "./index.css";
 
 const root = createRoot(document.getElementById("root")!);

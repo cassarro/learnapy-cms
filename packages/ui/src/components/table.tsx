@@ -9,17 +9,23 @@ export function Table({ className, ...props }: React.ComponentProps<"table">) {
   );
 }
 export function TableHeader(props: React.ComponentProps<"thead">) {
-  return <thead {...props} className={cn("[&_tr]:border-b", props.className)} />;
+  return <thead {...props} className={cn("bg-sunken/60 [&_tr]:border-b-2", props.className)} />;
 }
 export function TableBody(props: React.ComponentProps<"tbody">) {
   return <tbody {...props} className={cn("[&_tr:last-child]:border-0", props.className)} />;
 }
 export function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
-  return <tr className={cn("border-b transition-colors hover:bg-muted/50", className)} {...props} />;
+  return <tr className={cn("border-b-2 transition-colors hover:bg-canvas/80", className)} {...props} />;
 }
 export function TableHead({ className, ...props }: React.ComponentProps<"th">) {
-  return <th scope="col" className={cn("h-10 px-4 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground", className)} {...props} />;
+  return (
+    <th
+      scope="col"
+      className={cn("h-11 px-5 text-left align-middle text-xs font-extrabold uppercase tracking-[0.04em] text-muted-foreground", className)}
+      {...props}
+    />
+  );
 }
 export function TableCell({ className, ...props }: React.ComponentProps<"td">) {
-  return <td className={cn("px-4 py-3 align-middle", className)} {...props} />;
+  return <td className={cn("px-5 py-3.5 align-middle", className)} {...props} />;
 }

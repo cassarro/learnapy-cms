@@ -49,7 +49,7 @@ export function SignInPage() {
   }
 
   return (
-    <AuthLayout title="Sign in" description="Use your Learnapy staff account.">
+    <AuthLayout title="Sign in" description="Welcome back! Use your Learnapy staff account to continue.">
       <form onSubmit={onSubmit} noValidate className="grid gap-4">
         {formError ? <Alert variant="danger">{formError}</Alert> : null}
         <Field id="email" label="Email" error={errors.email}>
@@ -76,17 +76,17 @@ export function SignInPage() {
             />
           )}
         </Field>
-        <div className="flex justify-end">
-          <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
+        <div className="-mt-1 flex justify-end">
+          <Link to="/forgot-password" className="rounded-sm text-sm font-bold text-link hover:underline">
             Forgot password?
           </Link>
         </div>
-        <Button type="submit" loading={submitting} className="w-full">
+        <Button type="submit" size="lg" loading={submitting} className="mt-1 w-full">
           Sign in
         </Button>
         {config?.VITE_FIREBASE_AUTH_EMULATOR_URL ? (
-          <p className="text-center text-xs text-muted-foreground">
-            Local emulator mode — use the synthetic accounts listed in the README.
+          <p className="rounded-md border-2 border-dashed border-border-strong bg-sunken/60 px-3 py-2 text-center text-xs font-semibold text-muted-foreground">
+            Local emulator mode: use the synthetic accounts listed in the README.
           </p>
         ) : null}
       </form>

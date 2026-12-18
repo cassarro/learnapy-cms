@@ -39,5 +39,5 @@ Each phase ends with: green CI (lint, typecheck, unit, emulator integration, bui
 ## Cross-cutting backlog
 - Provision dev/staging/prod projects (requires approval & billing).
 - Deploy pipelines via Workload Identity Federation (requires approval).
-- Official Learnapy brand assets.
+- ~~Official Learnapy brand assets.~~ Done: the admin UI uses the Learnapy 2.0 brand (see `docs/DESIGN-SYSTEM.md`).
 - Shared Firebase Auth configuration with the Learning App.

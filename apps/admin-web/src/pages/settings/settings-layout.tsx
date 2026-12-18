@@ -16,7 +16,7 @@ export function SettingsLayout() {
   return (
     <div className="grid gap-6">
       <PageHeader title="Settings" description={`Manage ${workspace.name}.`} />
-      <nav aria-label="Settings sections" className="-mb-px flex gap-1 overflow-x-auto border-b">
+      <nav aria-label="Settings sections" className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg border-2 bg-sunken/70 p-1">
         {tabs.map((t) => (
           <NavLink
             key={t.to}
@@ -24,8 +24,10 @@ export function SettingsLayout() {
             end={t.end}
             className={({ isActive }) =>
               cn(
-                "whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors",
-                isActive ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+                "inline-flex min-h-10 items-center whitespace-nowrap rounded-md border-2 px-4 text-sm font-extrabold transition-colors duration-[120ms]",
+                isActive
+                  ? "border-sidebar-accent-border bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "border-transparent text-muted-foreground hover:bg-surface hover:text-foreground",
               )
             }
           >

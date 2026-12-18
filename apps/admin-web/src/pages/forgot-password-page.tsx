@@ -35,13 +35,13 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthLayout title="Reset your password" description="We'll email you a link to choose a new password.">
+    <AuthLayout title="Reset your password" mascot="encouraging" description="We'll email you a link to choose a new password.">
       {sent ? (
         <div className="grid gap-4">
           <Alert variant="info" title="Check your inbox">
             If an account exists for <strong>{email}</strong>, a password reset link is on its way.
           </Alert>
-          <Button asChild variant="outline">
+          <Button asChild variant="secondary">
             <Link to="/sign-in">
               <MailCheck aria-hidden="true" /> Back to sign in
             </Link>
@@ -53,10 +53,10 @@ export function ForgotPasswordPage() {
           <Field id="email" label="Email" error={error}>
             {(aria) => <Input {...aria} type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />}
           </Field>
-          <Button type="submit" loading={submitting}>
+          <Button type="submit" size="lg" loading={submitting}>
             Send reset link
           </Button>
-          <Link to="/sign-in" className="text-center text-sm font-medium text-primary hover:underline">
+          <Link to="/sign-in" className="mx-auto rounded-sm text-sm font-bold text-link hover:underline">
             Back to sign in
           </Link>
         </form>

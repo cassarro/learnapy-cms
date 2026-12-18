@@ -1,6 +1,6 @@
-import { Clock } from "lucide-react";
 import { Badge, EmptyState, PageHeader } from "@learnapy/ui";
 import { STUDIO_MODULES } from "@learnapy/domain";
+import { Mascot } from "../components/brand";
 
 export function PlannedModulePage({ moduleId }: { moduleId: string }) {
   const module = STUDIO_MODULES.find((m) => m.id === moduleId);
@@ -16,7 +16,7 @@ export function PlannedModulePage({ moduleId }: { moduleId: string }) {
         description={module.summary}
       />
       <EmptyState
-        icon={Clock}
+        illustration={<Mascot pose="encouraging" size={140} />}
         title={`${module.label} is not available yet`}
         description={
           <>

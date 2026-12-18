@@ -4,31 +4,39 @@ import { Check } from "lucide-react";
 import { cn } from "../lib/cn.js";
 
 export function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
-  return <LabelPrimitive.Root className={cn("text-sm font-medium leading-none text-foreground", className)} {...props} />;
+  return <LabelPrimitive.Root className={cn("text-sm font-bold leading-snug text-foreground", className)} {...props} />;
 }
 
-const fieldBase =
-  "w-full rounded-md border border-input bg-surface px-3 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger";
+const fieldBase = [
+  "w-full rounded-md border-2 border-input bg-surface px-3.5 text-base text-foreground",
+  "placeholder:text-muted-foreground transition-[border-color,box-shadow] duration-[120ms] ease-lnp",
+  "focus-visible:border-ring focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring",
+  "disabled:cursor-not-allowed disabled:bg-sunken disabled:text-muted-foreground",
+  "aria-invalid:border-destructive aria-invalid:bg-danger-soft/40",
+].join(" ");
 
 export function Input({ className, ...props }: React.ComponentProps<"input">) {
-  return <input className={cn(fieldBase, "h-10", className)} {...props} />;
+  return <input className={cn(fieldBase, "min-h-12 py-2", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return <textarea className={cn(fieldBase, "min-h-20 py-2", className)} {...props} />;
+  return <textarea className={cn(fieldBase, "min-h-24 resize-y py-3", className)} {...props} />;
 }
 
 export function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        "peer size-4 shrink-0 rounded-sm border border-input bg-surface shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
+        "peer size-6 shrink-0 rounded-[8px] border-2 border-input bg-surface transition-colors duration-[120ms]",
+        "focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        "data-[state=checked]:border-primary-deep data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
         className,
       )}
       {...props}
     >
       <CheckboxPrimitive.Indicator className="flex items-center justify-center">
-        <Check className="size-3.5" aria-hidden="true" />
+        <Check className="size-4" strokeWidth={3} aria-hidden="true" />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );
@@ -51,12 +59,12 @@ export function Field({ id, label, error, hint, children, className }: FieldProp
       <Label htmlFor={id}>{label}</Label>
       {children({ id, ...(error ? { "aria-invalid": true as const } : {}), ...(describedBy ? { "aria-describedby": describedBy } : {}) })}
       {hint && !error ? (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="text-xs font-medium text-danger" role="alert">
+        <p id={`${id}-error`} className="text-sm font-bold text-danger-text" role="alert">
           {error}
         </p>
       ) : null}

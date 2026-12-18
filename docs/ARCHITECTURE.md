@@ -138,13 +138,14 @@ Per-environment templates live in `infrastructure/environments/`. Services valid
 - Membership lookup is 1–2 indexed queries per request; a short-lived in-process cache can be added if needed (revocation latency trade-off documented in `SECURITY-MODEL.md`).
 - Heavy work (AI, media, publishing) moves to the worker via Cloud Tasks with retries and idempotent task IDs.
 
-## 10. Design system (temporary)
+## 10. Design system
 
-Learnapy brand assets were not available in Phase 1. A temporary system is defined in `packages/ui/src/styles/tokens.css`:
-- Primary: teal `#0F766E` (hover `#115E59`), accent indigo `#4F46E5`, neutrals slate. Status colours: success green-600, warning amber-500, danger red-600.
-- Typography: system UI stack (`ui-sans-serif, system-ui, "Segoe UI", Roboto, ...`) — no external font loading, CSP-friendly. Scale: 12/14/16/20/24/30 px.
-- Radius 0.5rem; focus ring 2px primary with offset; minimum 4.5:1 text contrast.
-Replace tokens with official brand values when available; components consume tokens only.
+The admin UI uses the Learnapy 2.0 brand from the learning app: Lexend (self-hosted), a warm cream canvas, brand green `#58CC02`,
+pressable 3D controls, 14px and 22px radii, a sky focus ring, the dog mascot and lucide icons. The UI is light only.
+- Tokens live in `packages/ui/src/styles/tokens.css`. The brand `--lnp-*` palette is mapped to shadcn/ui semantic variables and exposed to Tailwind v4 through `@theme`.
+- Components use those tokens only.
+
+The full reference is in [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md). It covers the token table, components, mascot usage and the contrast-driven deviations from the brand.
 
 ## 11. Deployment (not performed in Phase 1)
 

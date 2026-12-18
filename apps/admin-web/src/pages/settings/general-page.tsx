@@ -15,7 +15,7 @@ export function GeneralSettingsPage() {
           <CardDescription>Editing workspace settings arrives in Phase 2.</CardDescription>
         </CardHeader>
         <CardContent>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
+          <dl className="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 text-sm [&_dd]:font-semibold">
             <dt className="text-muted-foreground">Name</dt>
             <dd>{workspace.name}</dd>
             <dt className="text-muted-foreground">Slug</dt>
@@ -42,7 +42,7 @@ export function GeneralSettingsPage() {
           <CardDescription>Permissions are enforced by the Content API on every request.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
-          <ul className="grid gap-2">
+          <ul className="grid gap-3">
             {me.isPlatformAdmin ? (
               <li className="text-sm">
                 <Badge variant="accent">{ROLE_LABELS.platform_admin}</Badge>
@@ -57,7 +57,7 @@ export function GeneralSettingsPage() {
             ))}
           </ul>
           <div>
-            <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Effective permissions</p>
+            <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.06em] text-muted-foreground">Effective permissions</p>
             <div className="flex flex-wrap gap-1">
               {permissions.map((p) => (
                 <Badge key={p} variant="outline" className="font-mono">

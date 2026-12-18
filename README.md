@@ -84,7 +84,7 @@ services/content-worker/   Task worker skeleton for Cloud Tasks (Cloud Run, inte
 packages/domain/           Roles, permissions, policy, entities (pure TypeScript)
 packages/content-contracts/ Versioned Zod API contracts and error envelope
 packages/server-core/      Shared server runtime: env validation, logging, correlation IDs, errors, Firebase Admin
-packages/ui/               Design tokens and accessible UI primitives (shadcn/ui pattern)
+packages/ui/               Learnapy brand tokens and accessible UI primitives (shadcn/ui pattern)
 infrastructure/            Firebase rules/indexes, environment templates, deployment notes
 scripts/                   Emulator seed (synthetic data)
 tests/                     Emulator integration tests and Playwright e2e
@@ -110,7 +110,7 @@ rules deny all client access. Full details: [`docs/SECURITY-MODEL.md`](docs/SECU
 ## Documentation
 
 [Product strategy](docs/PRODUCT-STRATEGY.md) · [Architecture](docs/ARCHITECTURE.md) · [Domain model](docs/DOMAIN-MODEL.md) ·
-[Security model](docs/SECURITY-MODEL.md) · [Roadmap](docs/IMPLEMENTATION-ROADMAP.md) ·
+[Security model](docs/SECURITY-MODEL.md) · [Design system](docs/DESIGN-SYSTEM.md) · [Roadmap](docs/IMPLEMENTATION-ROADMAP.md) ·
 [Implementation log](docs/IMPLEMENTATION-LOG.md) · [Agent guidance](AGENTS.md)
 
 ## Troubleshooting

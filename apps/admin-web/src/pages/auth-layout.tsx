@@ -1,37 +1,37 @@
 import type { ReactNode } from "react";
-import { BrandLockup } from "../components/brand";
+import { BrandLockup, Mascot, type MascotPose } from "../components/brand";
 import { EnvironmentBadge } from "../layout/header";
 
-export function AuthLayout({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
+export function AuthLayout({
+  title,
+  description,
+  mascot = "waving",
+  children,
+}: {
+  title: string;
+  description?: ReactNode;
+  mascot?: MascotPose;
+  children: ReactNode;
+}) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(28rem,36rem)]">
-      <aside className="relative hidden overflow-hidden bg-sidebar p-10 lg:flex lg:flex-col lg:justify-between">
-        <BrandLockup inverted />
-        <div className="max-w-md">
-          <p className="text-3xl font-semibold leading-tight text-white">Create, review and publish curriculum-aligned learning content.</p>
-          <p className="mt-4 text-sm text-sidebar-foreground">
-            Content Studio is the authoring workspace for Learnapy curriculum specialists, educators, reviewers and publishers.
-          </p>
-        </div>
-        <p className="text-xs text-sidebar-muted">cms.learnapy.com</p>
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-teal-700/20 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-10 size-96 rounded-full bg-indigo-600/20 blur-3xl" />
-      </aside>
-      <main className="flex flex-col justify-center px-6 py-12 sm:px-12">
-        <div className="mx-auto w-full max-w-sm">
-          <div className="mb-8 flex items-center justify-between lg:hidden">
-            <BrandLockup />
+    <div className="flex min-h-dvh flex-col">
+      <header className="flex items-center justify-between gap-4 px-5 py-4 sm:px-8">
+        <BrandLockup />
+        <EnvironmentBadge />
+      </header>
+      <main className="flex flex-1 flex-col items-center justify-center px-4 pb-12 pt-4 sm:px-6">
+        <div className="w-full max-w-[28rem]">
+          <div className="flex flex-col items-center gap-3 text-center">
+            <Mascot pose={mascot} size={128} />
+            <h1 className="text-[clamp(1.6rem,4vw,2rem)] font-extrabold leading-tight tracking-[-0.02em]">{title}</h1>
+            {description ? <p className="max-w-sm text-base text-muted-foreground">{description}</p> : null}
           </div>
-          <div className="mb-6 grid gap-2">
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-              <EnvironmentBadge />
-            </div>
-            {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
-          </div>
-          {children}
+          <div className="mt-6 rounded-card border-2 bg-card p-6 shadow-card sm:p-7">{children}</div>
         </div>
       </main>
+      <footer className="px-6 pb-6 text-center text-xs font-semibold text-muted-foreground">
+        Learnapy Content Studio · cms.learnapy.com
+      </footer>
     </div>
   );
 }

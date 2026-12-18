@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Ellipsis, Plus, Users } from "lucide-react";
+import { Ellipsis, Plus } from "lucide-react";
 import {
   Alert,
   Avatar,
@@ -31,6 +31,7 @@ import {
 } from "@learnapy/ui";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS, WORKSPACE_ROLES, type WorkspaceRole } from "@learnapy/domain";
 import { addMemberRequestSchema, type MemberDto } from "@learnapy/content-contracts";
+import { Mascot } from "../../components/brand";
 import { ErrorState, TableSkeleton } from "../../components/states";
 import { RoleBadges } from "../../components/role-badges";
 import { useMemberMutations, useMembers } from "../../hooks/queries";
@@ -41,26 +42,29 @@ import { useCan, useCurrentWorkspace, useSession } from "../../session/session";
 function RolePicker({ value, onChange, error }: { value: WorkspaceRole[]; onChange: (roles: WorkspaceRole[]) => void; error?: string | undefined }) {
   return (
     <fieldset className="grid gap-2" aria-describedby={error ? "roles-error" : undefined}>
-      <legend className="mb-1 text-sm font-medium">Roles</legend>
+      <legend className="mb-1 text-sm font-bold">Roles</legend>
       {WORKSPACE_ROLES.map((role) => {
         const id = `role-${role}`;
         return (
-          <div key={role} className="flex items-start gap-3 rounded-md border p-3">
+          <div
+            key={role}
+            className="flex items-start gap-3 rounded-md border-2 bg-surface p-3 transition-colors has-[[data-state=checked]]:border-grow-border has-[[data-state=checked]]:bg-grow-soft/50"
+          >
             <Checkbox
               id={id}
               checked={value.includes(role)}
               onCheckedChange={(checked) => onChange(checked ? [...value, role] : value.filter((r) => r !== role))}
-              className="mt-0.5"
+              className="mt-px"
             />
             <div className="grid gap-0.5">
               <Label htmlFor={id}>{ROLE_LABELS[role]}</Label>
-              <p className="text-xs text-muted-foreground">{ROLE_DESCRIPTIONS[role]}</p>
+              <p className="text-sm text-muted-foreground">{ROLE_DESCRIPTIONS[role]}</p>
             </div>
           </div>
         );
       })}
       {error ? (
-        <p id="roles-error" role="alert" className="text-xs font-medium text-danger">
+        <p id="roles-error" role="alert" className="text-sm font-bold text-danger-text">
           {error}
         </p>
       ) : null}
@@ -117,7 +121,7 @@ function AddMemberDialog({ workspaceId, open, onOpenChange }: { workspaceId: str
           </Field>
           <RolePicker value={roles} onChange={setRoles} error={errors.roles} />
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
             <Button type="submit" loading={add.isPending}>
@@ -163,7 +167,7 @@ function EditRolesDialog({ workspaceId, member, onClose }: { workspaceId: string
           {update.isError ? <Alert variant="danger">{describeError(update.error)}</Alert> : null}
           <RolePicker value={roles} onChange={setRoles} error={error} />
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="secondary" onClick={onClose}>
               Cancel
             </Button>
             <Button type="submit" loading={update.isPending}>
@@ -189,7 +193,7 @@ function RemoveMemberDialog({ workspaceId, member, onClose }: { workspaceId: str
         </DialogHeader>
         {remove.isError ? <Alert variant="danger">{describeError(remove.error)}</Alert> : null}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button
@@ -229,7 +233,7 @@ export function MembersPage() {
   return (
     <div className="grid gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground">People with access to this workspace, directly or through their organisation.</p>
+        <p className="text-base text-muted-foreground">People with access to this workspace, directly or through their organisation.</p>
         {canManage ? (
           <Button onClick={() => setAdding(true)}>
             <Plus aria-hidden="true" /> Add member
@@ -245,7 +249,7 @@ export function MembersPage() {
             <ErrorState error={members.error} onRetry={() => members.refetch()} />
           </div>
         ) : members.data.members.length === 0 ? (
-          <EmptyState icon={Users} title="No members yet" description="Add people to start collaborating." className="border-0" />
+          <EmptyState illustration={<Mascot pose="peek" size={96} />} title="No members yet" description="Add people to start collaborating." className="rounded-none border-0 bg-transparent" />
         ) : (
           <Table>
             <TableHeader>
@@ -269,7 +273,7 @@ export function MembersPage() {
                       <div className="flex items-center gap-3">
                         <Avatar name={m.displayName ?? m.email} />
                         <div className="min-w-0">
-                          <p className="truncate font-medium">
+                          <p className="flex items-center gap-2 truncate font-bold">
                             {m.displayName ?? m.email} {isSelf ? <Badge variant="neutral">You</Badge> : null}
                           </p>
                           <p className="truncate text-xs text-muted-foreground">{m.email}</p>
@@ -288,13 +292,13 @@ export function MembersPage() {
                       {editable ? (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" aria-label={`Actions for ${m.email}`}>
+                            <Button variant="ghost" size="icon-sm" aria-label={`Actions for ${m.email}`}>
                               <Ellipsis aria-hidden="true" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onSelect={() => setEditing(m)}>Edit roles</DropdownMenuItem>
-                            <DropdownMenuItem onSelect={() => setRemoving(m)} className="text-danger">
+                            <DropdownMenuItem onSelect={() => setRemoving(m)} className="text-danger-text data-[highlighted]:bg-danger-soft data-[highlighted]:text-danger-text">
                               Remove from workspace
                             </DropdownMenuItem>
                           </DropdownMenuContent>

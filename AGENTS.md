@@ -35,5 +35,6 @@ Node 24.12+ and Java 25+ (required by firebase-tools 16 for the emulators).
 - Relative imports in packages/services use `.js` extensions (NodeNext).
 - Workspace packages export a `@learnapy/source` condition for dev; production uses `dist/`.
 - UI components live in `packages/ui`; app-specific composition in `apps/admin-web/src`.
+- Follow `docs/DESIGN-SYSTEM.md` (Learnapy brand). Use tokens and brand families from `packages/ui/src/styles/tokens.css`, never raw hex; keep WCAG 2.2 AA (the e2e axe check enforces contrast); light theme only.
 - Log with the request logger (`req.log`), never `console.log`, in services.
 - Update `docs/IMPLEMENTATION-LOG.md` at the end of every phase with real test results.

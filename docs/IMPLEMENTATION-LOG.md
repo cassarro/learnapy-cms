@@ -4,6 +4,37 @@ Chronological record of what was built, the decisions taken, verification result
 
 ---
 
+## Phase 1 follow-up: Learnapy brand restyle (18 Dec 2026)
+
+This replaces the temporary teal and indigo design tokens with the real Learnapy 2.0 brand from the learning app (`learnapy-ai`). The
+reference is [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md).
+
+- **Tokens** (`packages/ui/src/styles/tokens.css`): the brand `--lnp-*` palette is copied from learnapy-ai, mapped to the shadcn/ui semantic variables, and exposed to Tailwind v4. Brand radii (10/14/18/22/24px), solid 3D shadows, `ease-lnp` motion, and reduced-motion support. Light only.
+- **Font:** Lexend variable, self-hosted through `@fontsource-variable/lexend` (OFL), because the Hosting CSP allows `font-src 'self'` only.
+- **Components:**
+  - Pressable 3D buttons (2px border, offset shadow, 3px press).
+  - 48px inputs with the sky focus treatment.
+  - Brand cards with tone gradients, chips, banners, dialogs, menus, tables and toasts.
+- **App shell:** a light sidebar modelled on the app's 2.0 sidenav, plus a translucent sticky header and a redesigned overview with a welcome card. Settings tabs became a segmented control. The auth screens follow the app's login: brand header and a centred card with the mascot.
+- **Brand assets:**
+  - The dog mascot and the "Learnapy" wordmark form the logo.
+  - Favicons and the apple-touch icon were generated from the app's waving dog.
+  - Four mascot poses (waving, encouraging, peek, worried), converted to WebP at about 15 KB each, appear on the empty, error, planned, not-found and access states.
+  - Icons are lucide-react at stroke 2.2.
+- **Accessibility:**
+  - Ink text on brand green (white is 2.1:1), `#1A5200` links, a sky-deep focus ring, danger-deep destructive buttons and darker input borders. Each deviation is documented in `DESIGN-SYSTEM.md` §6.
+  - Fixed a WCAG 2.5.3 "label in name" issue on the workspace switcher and account menu triggers. Their accessible names now include the visible text.
+  - Added `tests/e2e/a11y.spec.ts`, which runs axe-core WCAG 2.x A/AA checks (colour contrast included) on 9 screens and states. A control run with white-on-green text confirms the contrast rule fails as expected.
+- **Sidebar:** 280px wide (the brand uses 268px), so long labels fit. Planned modules show a clock chip, and screen readers hear "Planned, available in phase N".
+- **Verified** after a clean run on 18 Dec 2026 at about 08:15 CET:
+  - lint, typecheck and build pass.
+  - Unit tests: 70 passed.
+  - Integration: 63 passed.
+  - e2e: 11 passed (9 existing and 2 new accessibility tests).
+  - Bundle: JS 774.95 kB (234.56 kB gzip, +2 kB), CSS 48.33 kB, Lexend woff2 subsets 35–40 kB (each loads only when needed), mascot images 7–19 kB.
+
+---
+
 ## Phase 1 follow-up — admin web dev port (18 Dec 2026)
 
 - The Vite dev server port is configurable with `ADMIN_WEB_PORT` (default 5173, validated) and binds `localhost` instead of `127.0.0.1`. On Node 24, `localhost` resolves to `[::1]` first, so another dev server already on `[::1]:5173` now makes Vite fail with "Port 5173 is already in use". Previously Vite started on `127.0.0.1` while the browser's `localhost` silently reached the other app.
@@ -76,7 +107,7 @@ Not verified locally: container images (Docker is not available in the developme
 ### Outstanding dependencies
 
 - **Learnapy PWA Firebase configuration and auth setup are not available.** Phase 1 uses emulator auth only. The open decision (recorded in `docs/ARCHITECTURE.md` and `docs/SECURITY-MODEL.md`) is whether the Studio shares the PWA's Firebase Auth tenant or uses its own project. Either way it must not read PWA student data.
-- **Brand assets** (logo, palette, typography) from the PWA were not available. `packages/ui/src/styles/tokens.css` holds temporary tokens to be replaced.
+- ~~**Brand assets** (logo, palette, typography) from the PWA were not available.~~ Resolved on 18 Dec 2026 by the brand restyle above.
 - **No GCP or Firebase projects exist** for dev, staging or prod. `.firebaserc` and `infrastructure/environments/*.env.example` contain placeholders. Creating projects, Cloud Run services, Artifact Registry, Secret Manager entries and service accounts needs approval, because these are paid resources.
 - **Email delivery** for password reset works only in the Auth emulator. The production sender and templates depend on the auth decision above.
 - **CI secrets and deployment pipeline**: CI only verifies. It does not deploy.

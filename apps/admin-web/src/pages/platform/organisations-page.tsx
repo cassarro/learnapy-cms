@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { Building2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import {
   Alert,
   Badge,
@@ -25,6 +25,7 @@ import {
   toast,
 } from "@learnapy/ui";
 import { createOrganisationRequestSchema, createWorkspaceRequestSchema, type OrganisationWithWorkspaces } from "@learnapy/content-contracts";
+import { Mascot } from "../../components/brand";
 import { ErrorState } from "../../components/states";
 import { useOrganisations, usePlatformMutations } from "../../hooks/queries";
 import { describeError } from "../../lib/api";
@@ -94,7 +95,7 @@ function CreateOrganisationDialog({ open, onOpenChange }: { open: boolean; onOpe
             {(aria) => <Input {...aria} maxLength={2} value={values.countryCode} onChange={(e) => setValues((v) => ({ ...v, countryCode: e.target.value }))} />}
           </Field>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
             <Button type="submit" loading={createOrganisation.isPending}>
@@ -156,7 +157,7 @@ function CreateWorkspaceDialog({ organisation, onClose }: { organisation: Organi
             {(aria) => <Textarea {...aria} value={values.description} onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))} />}
           </Field>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="secondary" onClick={onClose}>
               Cancel
             </Button>
             <Button type="submit" loading={createWorkspace.isPending}>
@@ -194,7 +195,9 @@ export function OrganisationsPage() {
       ) : orgs.isError ? (
         <ErrorState error={orgs.error} onRetry={() => orgs.refetch()} />
       ) : orgs.data.organisations.length === 0 ? (
-        <EmptyState icon={Building2} title="No organisations yet" description="Create the first organisation to start setting up workspaces." />
+        <EmptyState
+          illustration={<Mascot pose="peek" size={96} />}
+          title="No organisations yet" description="Create the first organisation to start setting up workspaces." />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {orgs.data.organisations.map((o) => (
@@ -213,19 +216,19 @@ export function OrganisationsPage() {
                 {o.workspaces.length === 0 ? (
                   <p className="text-sm text-muted-foreground">No workspaces yet.</p>
                 ) : (
-                  <ul className="divide-y rounded-md border">
+                  <ul className="divide-y-2 overflow-hidden rounded-lg border-2 bg-surface">
                     {o.workspaces.map((w) => (
-                      <li key={w.id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
-                        <Link to={`/w/${w.id}/overview`} className="truncate font-medium text-primary hover:underline">
+                      <li key={w.id} className="flex min-h-11 items-center justify-between gap-2 px-4 py-2 text-sm">
+                        <Link to={`/w/${w.id}/overview`} className="truncate rounded-sm font-bold text-link hover:underline">
                           {w.name}
                         </Link>
-                        <span className="shrink-0 text-xs text-muted-foreground">{w.defaultLocale}</span>
+                        <Badge variant="outline" className="shrink-0 font-mono">{w.defaultLocale}</Badge>
                       </li>
                     ))}
                   </ul>
                 )}
                 <div>
-                  <Button variant="outline" size="sm" onClick={() => setWorkspaceFor(o)}>
+                  <Button variant="secondary" size="sm" onClick={() => setWorkspaceFor(o)}>
                     <Plus aria-hidden="true" /> New workspace
                   </Button>
                 </div>
