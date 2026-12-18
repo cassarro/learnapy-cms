@@ -25,7 +25,7 @@ test.describe("authentication and access control", () => {
     await expectOnOverview(page);
 
     const nav = page.getByRole("navigation", { name: "Main" });
-    await expect(nav.getByRole("link", { name: /Curriculum.*Planned/ })).toBeVisible();
+    await expect(nav.getByRole("link", { name: /Content Library.*Planned/ })).toBeVisible();
     await expect(nav.getByRole("link", { name: /Settings/ })).toBeVisible();
 
     await page.getByRole("button", { name: "Switch workspace" }).click();
@@ -35,7 +35,9 @@ test.describe("authentication and access control", () => {
     await page.screenshot({ path: `${ARTIFACTS}phase1-admin-overview.png`, fullPage: true, animations: "disabled" });
 
     await nav.getByRole("link", { name: /Curriculum/ }).click();
-    await expect(page.getByText("Curriculum is not available yet")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Curriculum", level: 1 })).toBeVisible();
+    await nav.getByRole("link", { name: /Content Library/ }).click();
+    await expect(page.getByText("Content Library is not available yet")).toBeVisible();
 
     await page.getByRole("link", { name: "Organisations" }).click();
     await expect(page.getByRole("heading", { name: "Organisations" })).toBeVisible();
@@ -76,7 +78,7 @@ test.describe("authentication and access control", () => {
     await page.goto("/w/ws-other-org/overview");
     await expect(page.getByText("Workspace unavailable")).toBeVisible();
     await page.goto("/platform/organisations");
-    await expect(page.getByText("Platform administrators only")).toBeVisible();
+    await expect(page.getByText("Platform staff only")).toBeVisible();
   });
 
   test("password recovery shows a neutral confirmation", async ({ page }) => {

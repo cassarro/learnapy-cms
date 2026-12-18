@@ -1,10 +1,9 @@
+import { lazy, Suspense, type ReactNode } from "react";
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
 import { STUDIO_MODULES } from "@learnapy/domain";
 import type { RouteHandle } from "../layout/app-shell";
 import { ForgotPasswordPage } from "../pages/forgot-password-page";
 import { NotFoundPage } from "../pages/not-found-page";
-import { CurriculumPage } from "../pages/curriculum/curriculum-page";
-import { ObjectivesPage } from "../pages/curriculum/objectives-page";
 import { OverviewPage } from "../pages/overview-page";
 import { PlannedModulePage } from "../pages/planned-module-page";
 import { OrganisationsPage } from "../pages/platform/organisations-page";
@@ -14,6 +13,11 @@ import { MembersPage } from "../pages/settings/members-page";
 import { SettingsLayout } from "../pages/settings/settings-layout";
 import { SignInPage } from "../pages/sign-in-page";
 import { HomeRedirect, PlatformAdminOnly, PlatformRoute, RequireAuth, SessionGate, WorkspaceRoute } from "./guards";
+import { TableSkeleton } from "../components/states";
+
+const CurriculumPage = lazy(() => import("../pages/curriculum/curriculum-page").then((m) => ({ default: m.CurriculumPage })));
+const ObjectivesPage = lazy(() => import("../pages/curriculum/objectives-page").then((m) => ({ default: m.ObjectivesPage })));
+const deferred = (node: ReactNode) => <Suspense fallback={<TableSkeleton rows={6} />}>{node}</Suspense>;
 
 const crumb = (fn: RouteHandle["crumb"]): RouteHandle => ({ crumb: fn });
 
@@ -43,8 +47,8 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
               { path: "overview", element: <OverviewPage />, handle: crumb(() => ({ label: "Overview" })) },
-              { path: "curriculum/:tab?", element: <CurriculumPage />, handle: crumb(() => ({ label: "Curriculum" })) },
-              { path: "objectives/:objectiveId?", element: <ObjectivesPage />, handle: crumb(() => ({ label: "Learning Objectives" })) },
+              { path: "curriculum/:tab?", element: deferred(<CurriculumPage />), handle: crumb(() => ({ label: "Curriculum" })) },
+              { path: "objectives/:objectiveId?", element: deferred(<ObjectivesPage />), handle: crumb(() => ({ label: "Learning Objectives" })) },
               ...plannedRoutes,
               {
                 path: "settings",
@@ -73,8 +77,8 @@ export const routes: RouteObject[] = [
                 ),
                 handle: crumb(() => ({ label: "Organisations" })),
               },
-              { path: "curriculum/:tab?", element: <CurriculumPage />, handle: crumb(() => ({ label: "Curriculum" })) },
-              { path: "objectives/:objectiveId?", element: <ObjectivesPage />, handle: crumb(() => ({ label: "Learning Objectives" })) },
+              { path: "curriculum/:tab?", element: deferred(<CurriculumPage />), handle: crumb(() => ({ label: "Curriculum" })) },
+              { path: "objectives/:objectiveId?", element: deferred(<ObjectivesPage />), handle: crumb(() => ({ label: "Learning Objectives" })) },
             ],
           },
         ],
