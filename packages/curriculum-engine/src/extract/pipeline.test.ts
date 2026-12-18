@@ -74,6 +74,12 @@ describe("runExtraction", () => {
     expect(out.failure).toEqual({ code: "PROVIDER_FAILED", message: "quota exceeded" });
   });
 
+  it("treats an unexpected provider exception as a provider failure, not a corrupt document", async () => {
+    const throwing = { provider: "flaky", model: "flaky@1", interpret: async () => Promise.reject(new Error("socket hang up")) };
+    const out = await runExtraction({ ...base, bytes: maths, sha256: sha256Hex(maths), interpreter: throwing });
+    expect(out.failure).toEqual({ code: "PROVIDER_FAILED", message: "socket hang up" });
+  });
+
   it("requires OCR for a PDF without a text layer", async () => {
     const pdf = await PDFDocument.create();
     pdf.addPage([595, 842]).drawRectangle({ x: 50, y: 50, width: 200, height: 100 });

@@ -78,7 +78,10 @@ export async function runExtraction(input: ExtractionInput): Promise<ExtractionO
     const format = detectFormat(input.contentType, input.url, input.bytes);
     const pages = await extractPages(format, input.bytes);
     pageCount = pages.length;
-    const out = await input.interpreter.interpret({ pages, sha256: input.sha256, classification: input.classification });
+    // Anything the provider throws is a provider failure (retryable), never a document defect.
+    const out = await input.interpreter.interpret({ pages, sha256: input.sha256, classification: input.classification }).catch((err: unknown) => {
+      throw err instanceof ExtractionError ? err : new ExtractionError("PROVIDER_FAILED", err instanceof Error ? err.message : String(err));
+    });
     usage = out.usage;
     const parsed = extractionResultSchema.safeParse(out.result);
     if (!parsed.success) {

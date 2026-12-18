@@ -84,7 +84,7 @@ export function curriculumReadRouter(deps: AppDeps): Router {
       };
       curricula.sort((a, b) => {
         const [ra, rb] = [rank(a), rank(b)];
-        return ra[0] - rb[0] || ra[1] - rb[1] || ra[2] - rb[2] || a.name.localeCompare(b.name);
+        return ra[0] - rb[0] || ra[1] - rb[1] || ra[2] - rb[2] || a.id.localeCompare(b.id);
       });
       res.json({ ...tax, curricula, staff: access.staff });
     }),
