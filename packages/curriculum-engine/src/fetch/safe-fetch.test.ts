@@ -1,7 +1,7 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { checkUrl, FetchError, isPublicAddress, safeFetch, type FetchPolicy } from "./safe-fetch.js";
+import { checkUrl, type FetchError, isPublicAddress, safeFetch, type FetchPolicy } from "./safe-fetch.js";
 
 describe("address and URL policy", () => {
   it("only treats public unicast addresses as public", () => {

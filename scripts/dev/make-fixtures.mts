@@ -23,5 +23,5 @@ for (const e of excerpts) {
     .map((p) => `=== PAGE ${p.page} ===\n${p.text}`)
     .join("\n");
   writeFileSync(`${OUT}/${e.out}`, `${text}\n`);
-  console.log(e.out, createHash("sha256").update(bytes).digest("hex"));
+  process.stdout.write(`${e.out} ${createHash("sha256").update(bytes).digest("hex")}\n`);
 }

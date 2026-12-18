@@ -46,6 +46,8 @@ export const workspaceSchema = z.object({
   description: z.string().max(500),
   defaultLocale: localeSchema,
   status: workspaceStatusSchema,
+  /** Canonical curricula selected for this workspace (Phase 2). */
+  curriculumWorkspaceIds: z.array(idSchema).default([]),
   createdAt: z.string(),
   updatedAt: z.string(),
   createdBy: z.string(),

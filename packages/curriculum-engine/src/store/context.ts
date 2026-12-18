@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Firestore } from "firebase-admin/firestore";
 import type { Logger } from "@learnapy/server-core";
 import type { StructuredInterpreter } from "../extract/interpreter.js";
+import type { safeFetch } from "../fetch/safe-fetch.js";
 import type { SnapshotStore } from "./snapshots.js";
 
 export const C = {
@@ -43,7 +44,7 @@ export interface EngineContext {
   allowPrivateHosts: boolean;
   dailyExtractionBudget: number;
   /** Override for tests; defaults to the safe HTTPS fetcher. */
-  fetchImpl?: typeof import("../fetch/safe-fetch.js").safeFetch;
+  fetchImpl?: typeof safeFetch;
 }
 
 export const nowIso = (ctx: Pick<EngineContext, "now">) => ctx.now().toISOString();

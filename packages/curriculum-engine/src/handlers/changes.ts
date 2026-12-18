@@ -85,7 +85,6 @@ export async function buildChangeSetJob(ctx: EngineContext, payload: { versionId
   const version = { id: vSnap.id, ...vSnap.data() } as DocumentVersion;
   if (version.extractionStatus !== "succeeded" || !version.extractionRunId) return { skipped: "extraction not successful" };
   const doc = (await ctx.db.collection(C.documents).doc(version.documentId).get()).data() as CurriculumDocument;
-  const run = (await ctx.db.collection(C.extractionRuns).doc(version.extractionRunId).get()).data() as ExtractionRun;
   const cls = doc.classification;
   if (!cls.curriculumWorkspaceId || !cls.levelId) return { skipped: "classification unresolved" };
   const scope = makeScopeKey(cls.curriculumWorkspaceId, cls.levelId, cls.trackId);

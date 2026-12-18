@@ -7,6 +7,8 @@ import {
   membershipStatusSchema,
   organisationSchema,
   permissionSchema,
+  platformPermissionSchema,
+  platformRoleSchema,
   scopeTypeSchema,
   slugSchema,
   workspaceRoleSchema,
@@ -38,6 +40,9 @@ export const meResponseSchema = z.object({
     emailVerified: z.boolean(),
   }),
   isPlatformAdmin: z.boolean(),
+  /** Global curriculum roles (Phase 2, additive). */
+  platformRoles: z.array(platformRoleSchema).default([]),
+  platformPermissions: z.array(platformPermissionSchema).default([]),
   workspaces: z.array(workspaceAccessSchema),
 });
 export type MeResponse = z.infer<typeof meResponseSchema>;

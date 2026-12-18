@@ -20,12 +20,8 @@ export function authenticate(deps: Pick<AppDeps, "verifier" | "repo" | "config">
     if (deps.config.REQUIRE_EMAIL_VERIFIED && !identity.emailVerified) {
       throw new AppError("EMAIL_NOT_VERIFIED", "Verify your email address before using Content Studio");
     }
-    req.principal = {
-      uid: identity.uid,
-      email: identity.email,
-      isPlatformAdmin: await deps.repo.isPlatformAdmin(identity.uid),
-      identity,
-    };
+    const [isPlatformAdmin, platformRoles] = await Promise.all([deps.repo.isPlatformAdmin(identity.uid), deps.repo.getPlatformRoles(identity.uid)]);
+    req.principal = { uid: identity.uid, email: identity.email, isPlatformAdmin, platformRoles, identity };
     req.log = req.log.child({ uid: identity.uid });
     next();
   });

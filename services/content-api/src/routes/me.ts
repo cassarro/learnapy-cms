@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { resolveWorkspaceAccess } from "@learnapy/domain";
+import { effectivePlatformRoles, resolvePlatformPermissions, resolveWorkspaceAccess, sortPlatformPermissions } from "@learnapy/domain";
 import type { MeResponse } from "@learnapy/content-contracts";
 import { AppError, asyncHandler } from "@learnapy/server-core";
 import type { AppDeps } from "../context.js";
@@ -42,7 +42,8 @@ export function meRouter(deps: AppDeps): Router {
         .sort((a, b) => a.w.name.localeCompare(b.w.name))
         .map(({ w, org, access }) => toWorkspaceAccessDto(w, org, access));
 
-      if (!principal.isPlatformAdmin && accessible.length === 0) {
+      const platformRoles = effectivePlatformRoles(principal);
+      if (platformRoles.length === 0 && accessible.length === 0) {
         throw new AppError("NO_ACCESS", "Your account has not been granted access to any Content Studio workspace");
       }
 
@@ -54,6 +55,8 @@ export function meRouter(deps: AppDeps): Router {
           emailVerified: principal.identity.emailVerified,
         },
         isPlatformAdmin: principal.isPlatformAdmin,
+        platformRoles,
+        platformPermissions: sortPlatformPermissions(resolvePlatformPermissions(principal)),
         workspaces: accessible,
       };
       res.json(body);

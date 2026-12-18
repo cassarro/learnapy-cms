@@ -22,7 +22,6 @@ interface Line {
   raw: string;
 }
 
-const PAGE_NUMBER = /^(?:page\s+)?\d{1,3}(?:\s+of\s+\d{1,3})?$/i;
 const TERMINAL = /[.!?)\]*"']$/;
 const MATH_ALNUM = /[\u{1D400}-\u{1D7FF}]/u;
 const GARBLED_NUMERALS = /(?:^|[\s(])\d{1,2}\s+\d{1,2}(?=$|[\s,;=.)])/;

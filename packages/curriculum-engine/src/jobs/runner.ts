@@ -74,19 +74,25 @@ export async function runJob(ctx: EngineContext, jobId: string): Promise<JobOutc
 }
 
 /** One poll cycle: re-dispatch stuck events, then run due jobs. Returns the number of jobs run. */
-export async function pollOnce(ctx: EngineContext, limit = 10): Promise<number> {
+export interface PollOptions {
+  /** Only run jobs of these types (job IDs are prefixed with their type). */
+  types?: readonly CurriculumJobType[];
+}
+
+export async function pollOnce(ctx: EngineContext, limit = 10, opts: PollOptions = {}): Promise<number> {
   await redispatch(ctx);
-  const ids = await dueJobIds(ctx, limit);
+  const due = await dueJobIds(ctx, opts.types ? limit * 4 : limit);
+  const ids = opts.types ? due.filter((id) => opts.types!.some((t) => id.startsWith(`${t}--`))).slice(0, limit) : due;
   let ran = 0;
   for (const id of ids) if ((await runJob(ctx, id)) !== "not_claimed") ran++;
   return ran;
 }
 
 /** Runs due jobs until the queue is idle (tests, seed and CLI imports). */
-export async function drainJobs(ctx: EngineContext, maxRounds = 100): Promise<number> {
+export async function drainJobs(ctx: EngineContext, maxRounds = 100, opts: PollOptions = {}): Promise<number> {
   let total = 0;
   for (let i = 0; i < maxRounds; i++) {
-    const n = await pollOnce(ctx, 25);
+    const n = await pollOnce(ctx, 25, opts);
     total += n;
     if (n === 0) return total;
   }

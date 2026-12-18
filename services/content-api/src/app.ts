@@ -9,6 +9,10 @@ import { healthRouter } from "./routes/health.js";
 import { meRouter } from "./routes/me.js";
 import { platformRouter } from "./routes/platform.js";
 import { workspacesRouter } from "./routes/workspaces.js";
+import { curriculumAdminRouter } from "./routes/curriculum/admin.js";
+import { deliveryRouter } from "./routes/curriculum/delivery.js";
+import { curriculumOrgRouter } from "./routes/curriculum/org.js";
+import { curriculumReadRouter } from "./routes/curriculum/read.js";
 
 export const SERVICE_NAME = "content-api";
 
@@ -26,7 +30,7 @@ export function createApp(deps: AppDeps): Express {
   app.use(
     cors({
       origin: deps.config.CORS_ORIGINS,
-      methods: ["GET", "POST", "PUT", "DELETE"],
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
       allowedHeaders: ["authorization", "content-type", CORRELATION_ID_HEADER],
       exposedHeaders: [CORRELATION_ID_HEADER],
       maxAge: 600,
@@ -40,7 +44,14 @@ export function createApp(deps: AppDeps): Express {
   v1.use(meRouter(deps));
   v1.use(workspacesRouter(deps));
   v1.use(platformRouter(deps));
+  if (deps.curriculum) {
+    v1.use(curriculumReadRouter(deps));
+    v1.use(curriculumAdminRouter(deps));
+    v1.use(curriculumOrgRouter(deps));
+  }
   app.use(["/v1", "/api/v1"], v1);
+  // Server-to-server only (service-account OIDC); never reachable with a Studio session.
+  if (deps.curriculum) app.use("/delivery/v1", deliveryRouter(deps));
 
   app.use(notFoundHandler());
   app.use(errorHandler());

@@ -1,6 +1,6 @@
 import { FieldPath, Timestamp, type CollectionReference, type DocumentData, type DocumentSnapshot, type Firestore } from "firebase-admin/firestore";
 import type { Auth } from "firebase-admin/auth";
-import { membershipId, type AuditEvent, type Membership, type Organisation, type Workspace } from "@learnapy/domain";
+import { membershipId, type AuditEvent, type PlatformRole, type Membership, type Organisation, type Workspace } from "@learnapy/domain";
 import { conflict, notFound } from "@learnapy/server-core";
 import type { AuditRecord, AuditRepository, DirectoryUser, MembershipWrite, StudioRepository, UserDirectory } from "./types.js";
 
@@ -9,6 +9,7 @@ export const COLLECTIONS = {
   workspaces: "workspaces",
   memberships: "memberships",
   platformAdmins: "platformAdmins",
+  platformRoles: "platformRoles",
   auditEvents: "auditEvents",
 } as const;
 
@@ -44,6 +45,7 @@ function toWorkspace(snap: DocumentSnapshot): Workspace {
     description: d.description ?? "",
     defaultLocale: d.defaultLocale,
     status: d.status,
+    curriculumWorkspaceIds: d.curriculumWorkspaceIds ?? [],
     createdAt: iso(d.createdAt),
     updatedAt: iso(d.updatedAt),
     createdBy: d.createdBy,
@@ -106,6 +108,12 @@ export function firestoreStudioRepository(db: Firestore): StudioRepository {
   return {
     async isPlatformAdmin(uid) {
       return (await db.collection(COLLECTIONS.platformAdmins).doc(uid).get()).exists;
+    },
+    async getPlatformRoles(uid) {
+      const snap = await db.collection(COLLECTIONS.platformRoles).doc(uid).get();
+      const roles = (snap.data()?.roles ?? []) as string[];
+      // platform_admin is only ever granted through platformAdmins.
+      return roles.filter((r): r is PlatformRole => r === "curriculum_admin" || r === "curriculum_reviewer");
     },
     async getOrganisation(id) {
       const snap = await orgs.doc(id).get();

@@ -176,8 +176,13 @@ export async function syncSourceJob(ctx: EngineContext, payload: { sourceId: str
         http: { status: res.status, etag: res.etag, lastModified: res.lastModified },
       });
       if (out.outcome === "unchanged" || out.outcome === "duplicate") stats.documentsUnchanged++;
-      else if (out.outcome === "new") (stats.documentsNew++, stats.extractionsQueued++);
-      else if (out.outcome === "changed") (stats.documentsChanged++, stats.extractionsQueued++);
+      else if (out.outcome === "new") {
+        stats.documentsNew++;
+        stats.extractionsQueued++;
+      } else if (out.outcome === "changed") {
+        stats.documentsChanged++;
+        stats.extractionsQueued++;
+      }
       else stats.documentsFailed++;
       if (out.outcome === "unresolved") errors.push({ url: d.url, code: "CLASSIFICATION_UNRESOLVED", message: "No classification rule matched; review task created" });
       if (out.outcome === "unsupported") errors.push({ url: d.url, code: "UNSUPPORTED_FORMAT", message: "Format is not supported for extraction" });
