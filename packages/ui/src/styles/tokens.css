@@ -1,0 +1,217 @@
+/*
+ * Learnapy Content Studio design tokens: the Learnapy 2.0 "Sunlit Playground" brand.
+ *
+ * Layer 1 (--lnp-*) mirrors src/design-system/design-system.css in learnapy-ai, so values can be diffed
+ * against the source. Layer 2 maps them to shadcn/ui semantic variables, and @theme exposes both to
+ * Tailwind. Components use the semantic names or brand families, never raw hex values.
+ * Light only: the brand defines no dark theme. Contrast deviations are documented in docs/DESIGN-SYSTEM.md.
+ */
+:root {
+  color-scheme: light;
+
+  /* ---- Layer 1: brand palette (learnapy-ai) ---- */
+  --lnp-canvas: #fff8ee;
+  --lnp-canvas-deep: #f6e6c8;
+  --lnp-ink: #1a1a1a;
+  --lnp-ink-muted: #5a646e;
+  --lnp-ink-inverse: #fffdf8;
+  --lnp-surface: #ffffff;
+  --lnp-surface-raised: #fffcf6;
+  --lnp-surface-sunken: #f4ebda;
+  --lnp-border: #e8dfd0;
+  --lnp-border-strong: #d4c4a8;
+
+  --lnp-primary: #58cc02;
+  --lnp-primary-deep: #3ea001;
+  --lnp-primary-soft: #e3f9cf;
+  --lnp-primary-soft-border: #89d348;
+  --lnp-primary-text: #1a5200;
+
+  --lnp-sky: #2eb5e8;
+  --lnp-sky-deep: #1a8bb8;
+  --lnp-sky-soft: #d6f3fc;
+  --lnp-sky-text: #0b5f7a;
+  --lnp-ember: #ff8a1f;
+  --lnp-ember-deep: #e06a00;
+  --lnp-ember-soft: #ffe6c7;
+  --lnp-ember-text: #8a3d00;
+  --lnp-gold: #f5b400;
+  --lnp-gold-deep: #c48a00;
+  --lnp-gold-soft: #fff3c2;
+  --lnp-gold-text: #7a4e00;
+  --lnp-lilac: #7b6cff;
+  --lnp-lilac-deep: #5a4be0;
+  --lnp-lilac-soft: #eeeaff;
+  --lnp-lilac-text: #3a2f9a;
+
+  --lnp-warning: #f5a524;
+  --lnp-warning-soft: #fff3d6;
+  --lnp-warning-text: #7a4400;
+  --lnp-danger: #e23d3d;
+  --lnp-danger-deep: #b42323;
+  --lnp-danger-soft: #fdecec;
+  --lnp-danger-soft-border: #f5b4b4;
+  --lnp-danger-text: #8a1212;
+  --lnp-locked: #8b93a0;
+
+  /* Accessibility additions (not in learnapy-ai): input outlines need 3:1 against white (#9c8a68 = 3.4:1). */
+  --lnp-border-input: #9c8a68;
+
+  /* ---- Layer 2: shadcn/ui semantic mapping ---- */
+  --radius: 0.875rem; /* 14px: controls */
+  --background: var(--lnp-canvas);
+  --foreground: var(--lnp-ink);
+  --card: var(--lnp-surface-raised);
+  --card-foreground: var(--lnp-ink);
+  --popover: var(--lnp-surface);
+  --popover-foreground: var(--lnp-ink);
+  /* Ink on green (8.3:1). White on #58cc02 is 2.1:1 and fails WCAG AA for 16px text. */
+  --primary: var(--lnp-primary);
+  --primary-foreground: var(--lnp-ink);
+  --secondary: var(--lnp-surface);
+  --secondary-foreground: var(--lnp-ink);
+  --muted: var(--lnp-surface-sunken);
+  --muted-foreground: var(--lnp-ink-muted);
+  --accent: var(--lnp-primary-soft);
+  --accent-foreground: var(--lnp-primary-text);
+  /* Danger-deep fill (6.6:1 with white). #e23d3d with white is 4.2:1. */
+  --destructive: var(--lnp-danger-deep);
+  --destructive-foreground: #ffffff;
+  --border: var(--lnp-border);
+  --input: var(--lnp-border-input);
+  /* Sky-deep ring (3.7:1 on canvas). Brand sky #2eb5e8 is 2.2:1, below the 3:1 non-text minimum. */
+  --ring: var(--lnp-sky-deep);
+  --link: var(--lnp-primary-text);
+
+  --sidebar: rgb(255 252 246 / 0.72);
+  --sidebar-foreground: var(--lnp-ink-muted);
+  --sidebar-accent: var(--lnp-primary-soft);
+  --sidebar-accent-foreground: var(--lnp-primary-text);
+  --sidebar-accent-border: var(--lnp-primary-soft-border);
+  --sidebar-border: var(--lnp-border);
+}
+
+@theme inline {
+  --font-sans: "Lexend Variable", "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-card: 22px;
+
+  --shadow-card: 0 6px 0 0 var(--lnp-border);
+  --shadow-card-pressed: 0 3px 0 0 var(--lnp-border);
+  --shadow-pop: 0 4px 0 0 var(--lnp-primary-deep);
+  --shadow-pop-secondary: 0 3px 0 0 var(--lnp-border-strong);
+  --shadow-pop-destructive: 0 4px 0 0 var(--lnp-danger-text);
+  --shadow-pressed: 0 1px 0 0 var(--pressed-shadow, currentColor);
+  --shadow-raised: 0 10px 24px rgb(88 52 12 / 0.1);
+  --shadow-overlay: 0 18px 48px rgb(28 20 8 / 0.18);
+
+  --ease-lnp: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-deep: var(--lnp-primary-deep);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--lnp-border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-border: var(--sidebar-border);
+
+  --color-canvas: var(--lnp-canvas);
+  --color-canvas-deep: var(--lnp-canvas-deep);
+  --color-surface: var(--lnp-surface);
+  --color-sunken: var(--lnp-surface-sunken);
+
+  /* Tone families: base fill, deep (3D shadow), soft (tint), text (AA on soft). */
+  --color-grow: var(--lnp-primary);
+  --color-grow-soft: var(--lnp-primary-soft);
+  --color-grow-border: var(--lnp-primary-soft-border);
+  --color-grow-text: var(--lnp-primary-text);
+  --color-sky: var(--lnp-sky);
+  --color-sky-deep: var(--lnp-sky-deep);
+  --color-sky-soft: var(--lnp-sky-soft);
+  --color-sky-text: var(--lnp-sky-text);
+  --color-ember: var(--lnp-ember);
+  --color-ember-deep: var(--lnp-ember-deep);
+  --color-ember-soft: var(--lnp-ember-soft);
+  --color-ember-text: var(--lnp-ember-text);
+  --color-gold: var(--lnp-gold);
+  --color-gold-deep: var(--lnp-gold-deep);
+  --color-gold-soft: var(--lnp-gold-soft);
+  --color-gold-text: var(--lnp-gold-text);
+  --color-lilac: var(--lnp-lilac);
+  --color-lilac-deep: var(--lnp-lilac-deep);
+  --color-lilac-soft: var(--lnp-lilac-soft);
+  --color-lilac-text: var(--lnp-lilac-text);
+  --color-warning: var(--lnp-warning);
+  --color-warning-soft: var(--lnp-warning-soft);
+  --color-warning-text: var(--lnp-warning-text);
+  --color-danger: var(--lnp-danger);
+  --color-danger-soft: var(--lnp-danger-soft);
+  --color-danger-border: var(--lnp-danger-soft-border);
+  --color-danger-text: var(--lnp-danger-text);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background:
+      radial-gradient(1200px 500px at 10% -10%, #ffe7b8 0%, transparent 55%),
+      radial-gradient(900px 420px at 110% 0%, var(--lnp-sky-soft) 0%, transparent 50%),
+      var(--color-background);
+    background-attachment: fixed;
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--lnp-primary-soft);
+    color: var(--lnp-primary-text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

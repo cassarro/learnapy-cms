@@ -1,0 +1,36 @@
+{
+  "name": "@learnapy/content-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "@learnapy/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "dev": "node --env-file=.env.example --env-file-if-exists=.env.local --import tsx --conditions=@learnapy/source --watch src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@learnapy/content-contracts": "0.1.0",
+    "@learnapy/domain": "0.1.0",
+    "@learnapy/server-core": "0.1.0",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.7.0",
+    "helmet": "^9.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2"
+  }
+}

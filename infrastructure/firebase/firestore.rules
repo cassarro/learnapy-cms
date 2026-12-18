@@ -1,0 +1,14 @@
+rules_version = '2';
+
+// Learnapy Content Studio — deny-by-default.
+// Browsers never access Firestore directly: all reads and writes go through
+// services/content-api (Firebase Admin SDK bypasses these rules). Any future
+// client access must be added explicitly here with matching rules tests in
+// tests/integration/rules.test.ts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
