@@ -1,0 +1,55 @@
+{
+  "$comment": "Official Malta Year 7 documents handled by manual upload (automated access to curriculum.gov.mt is not permitted; docs/PHASE2-AUDIT.md). `file` is the name used in .local/official-documents/ when a copy was retrieved manually; `fixture` is the committed verbatim excerpt. Titles are descriptive labels chosen by us, not official document titles.",
+  "sourceId": "mt-curriculum-gov-mt",
+  "documents": [
+    {
+      "file": "syllabus_maths_yr07_track_1_Sept-2025.pdf",
+      "fixture": "maths-y7-track-1.txt",
+      "officialUrl": "https://curriculum.gov.mt/wp-content/uploads/2025/07/syllabus_maths_yr07_track_1_Sept-2025.pdf",
+      "title": "Mathematics syllabus, Year 7, Track 1 (September 2025)"
+    },
+    {
+      "file": "syllabus_maths_yr07_track_2_Sept-2025.pdf",
+      "fixture": "maths-y7-track-2.txt",
+      "officialUrl": "https://curriculum.gov.mt/wp-content/uploads/2025/07/syllabus_maths_yr07_track_2_Sept-2025.pdf",
+      "title": "Mathematics syllabus, Year 7, Track 2 (September 2025)"
+    },
+    {
+      "file": "syllabus_maths_yr07_track_3_Sept-2025.pdf",
+      "officialUrl": "https://curriculum.gov.mt/wp-content/uploads/2025/07/syllabus_maths_yr07_track_3_Sept-2025.pdf",
+      "title": "Mathematics syllabus, Year 7, Track 3 (September 2025)"
+    },
+    {
+      "file": "syllabus_maths_yr07_ccp_Sept-2025.pdf",
+      "officialUrl": "https://curriculum.gov.mt/wp-content/uploads/2025/07/syllabus_maths_yr07_ccp_Sept-2025.pdf",
+      "title": "Mathematics syllabus, Year 7, CCP (September 2025)"
+    },
+    {
+      "file": "Programm-Rotta-1-Livell-7-7-sena.pdf",
+      "fixture": "maltese-y7-rotta-1.txt",
+      "officialUrl": "http://malti.skola.edu.mt/wp-content/uploads/2018/05/Programm-Rotta-1-Livell-7-7-sena.pdf",
+      "title": "Malti, Programm Rotta 1, Livell 7 (Year 7)"
+    },
+    {
+      "file": "Programm-Rotta-2-Livell-7-7-sena.pdf",
+      "officialUrl": "http://malti.skola.edu.mt/wp-content/uploads/2018/05/Programm-Rotta-2-Livell-7-7-sena.pdf",
+      "title": "Malti, Programm Rotta 2, Livell 7 (Year 7)"
+    },
+    {
+      "file": "Programm-Rotta-3-Livell-7-7-sena.pdf",
+      "officialUrl": "http://malti.skola.edu.mt/wp-content/uploads/2018/05/Programm-Rotta-3-Livell-7-7-sena.pdf",
+      "title": "Malti, Programm Rotta 3, Livell 7 (Year 7)"
+    },
+    {
+      "file": "syllabus_science_new_yr07.pdf",
+      "fixture": "science-y7-unit-7-1.txt",
+      "officialUrl": "https://curriculum.gov.mt/wp-content/uploads/2025/06/syllabus_science_new_yr07.pdf",
+      "title": "Science syllabus, Year 7 (2025)"
+    },
+    {
+      "file": "syllabus_science_new_yr07_CCP.pdf",
+      "officialUrl": "https://curriculum.gov.mt/wp-content/uploads/2025/06/syllabus_science_new_yr07_CCP.pdf",
+      "title": "Science syllabus, Year 7, CCP (2025)"
+    }
+  ]
+}

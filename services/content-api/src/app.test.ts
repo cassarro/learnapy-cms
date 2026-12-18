@@ -9,13 +9,14 @@ import type { StudioRepository } from "./repositories/types.js";
 const VALID = "valid-token-0123456789abcdef";
 const UNVERIFIED = "unverified-token-0123456789abcdef";
 
-function deps(overrides: Partial<AppDeps> = {}): AppDeps {
+function deps(overrides: Partial<AppDeps> = {}, platformRoles: string[] = []): AppDeps {
   const identities: Record<string, VerifiedIdentity> = {
     [VALID]: { uid: "u1", email: "u1@example.test", emailVerified: true, displayName: null },
     [UNVERIFIED]: { uid: "u2", email: "u2@example.test", emailVerified: false, displayName: null },
   };
   const repo = {
     isPlatformAdmin: vi.fn(async () => false),
+    getPlatformRoles: vi.fn(async () => platformRoles),
     listActiveMembershipsForUser: vi.fn(async () => []),
     getWorkspaces: vi.fn(async () => []),
     listWorkspacesForOrganisations: vi.fn(async () => []),
@@ -88,6 +89,20 @@ describe("content-api app", () => {
     const res = await request(createApp(deps())).get("/api/v1/me").set("authorization", `Bearer ${VALID}`);
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe("NO_ACCESS");
+  });
+
+  it("lets curriculum staff without memberships in, with platform permissions but no workspaces", async () => {
+    const res = await request(createApp(deps({}, ["curriculum_reviewer"]))).get("/v1/me").set("authorization", `Bearer ${VALID}`);
+    expect(res.status).toBe(200);
+    expect(res.body.platformRoles).toEqual(["curriculum_reviewer"]);
+    expect(res.body.platformPermissions).toContain("canonical.review");
+    expect(res.body.platformPermissions).not.toContain("canonical.sources.manage");
+    expect(res.body.workspaces).toEqual([]);
+  });
+
+  it("does not open organisation administration to curriculum staff", async () => {
+    const res = await request(createApp(deps({}, ["curriculum_admin"]))).get("/v1/platform/organisations").set("authorization", `Bearer ${VALID}`);
+    expect(res.status).toBe(403);
   });
 
   it("returns 403 (not 404) for unknown workspaces to non-admins", async () => {

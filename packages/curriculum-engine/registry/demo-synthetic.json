@@ -1,0 +1,56 @@
+{
+  "$comment": "SYNTHETIC demonstration curriculum for local development and screenshots of the change-review workflow. It is NOT an official curriculum. Version 1 reuses the committed Malta Maths Year 7 Track 1 excerpt; version 2 is the deliberately edited variant in fixtures/synthetic/. Never link it to a real organisation.",
+  "taxonomy": {
+    "jurisdictions": [{ "id": "demo", "name": "Synthetic demo (not official)", "countryCode": null, "locales": ["en"] }],
+    "frameworks": [
+      {
+        "id": "demo-fw",
+        "jurisdictionId": "demo",
+        "name": "Synthetic change-detection demo",
+        "authority": "Learnapy local development (synthetic)",
+        "languages": ["en"],
+        "website": null
+      }
+    ],
+    "subjects": [{ "id": "demo-fw--mathematics", "frameworkId": "demo-fw", "slug": "mathematics", "names": { "en": "Mathematics (synthetic demo)" }, "order": 1 }],
+    "stages": [{ "id": "demo-fw--stage", "frameworkId": "demo-fw", "names": { "en": "Demo stage" }, "order": 1 }],
+    "levels": [{ "id": "demo-fw--level-1", "frameworkId": "demo-fw", "stageId": "demo-fw--stage", "names": { "en": "Demo level 1" }, "order": 1 }],
+    "tracks": [{ "id": "demo-fw--track-1", "frameworkId": "demo-fw", "code": "Track 1", "names": { "en": "Track 1" }, "order": 1, "description": "Demo track" }],
+    "curriculumWorkspaces": [
+      {
+        "id": "demo-fw--mathematics--stage",
+        "jurisdictionId": "demo",
+        "frameworkId": "demo-fw",
+        "subjectId": "demo-fw--mathematics",
+        "stageId": "demo-fw--stage",
+        "levelIds": ["demo-fw--level-1"],
+        "trackIds": ["demo-fw--track-1"],
+        "language": "en",
+        "status": "active",
+        "coverageRequirements": {}
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "demo-synthetic-uploads",
+      "name": "Synthetic demo uploads (not official)",
+      "authorityName": "Learnapy local development",
+      "jurisdictionId": "demo",
+      "frameworkId": "demo-fw",
+      "adapter": "manual-upload",
+      "sourceUrl": "https://fixtures.learnapy.test/",
+      "sourceType": "pdf",
+      "allowedDomains": ["fixtures.learnapy.test"],
+      "supportedSubjects": ["demo-fw--mathematics"],
+      "supportedLevels": ["demo-fw--level-1"],
+      "syncStrategy": "incremental",
+      "syncFrequency": "manual",
+      "access": { "automated": "not_permitted", "reason": "Synthetic uploads only.", "evidenceUrl": null, "reviewedAt": null, "reviewedBy": null },
+      "licensing": { "reuse": "restricted", "notes": "Synthetic test data; for local development only.", "termsUrl": null },
+      "enabled": true,
+      "discovery": { "maxDepth": 0, "followLinks": [], "documentLinks": [], "classificationRules": [] },
+      "limits": {}
+    }
+  ]
+}

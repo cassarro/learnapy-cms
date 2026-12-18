@@ -1,8 +1,8 @@
-import { z } from "zod";
-import { baseEnvShape, checkFirestore, createLogger, EnvValidationError, initFirebase, parseEnv, refineBaseEnv } from "@learnapy/server-core";
+import { firebaseSnapshotStore, layoutRulesInterpreter, type EngineContext } from "@learnapy/curriculum-engine";
+import { checkFirestore, createLogger, EnvValidationError, initFirebase, parseEnv } from "@learnapy/server-core";
 import { createWorkerApp, SERVICE_NAME, type TaskHandler } from "./app.js";
-
-const workerEnvSchema = z.object(baseEnvShape).superRefine(refineBaseEnv);
+import { workerEnvSchema } from "./config.js";
+import { curriculumTaskHandler, RUN_JOB_TASK, startCurriculumLoops } from "./curriculum.js";
 
 function main(): void {
   let config;
@@ -17,11 +17,20 @@ function main(): void {
   }
   const logger = createLogger({ service: SERVICE_NAME, version: config.SERVICE_VERSION, level: config.LOG_LEVEL, pretty: config.LOG_PRETTY });
   const firebase = initFirebase({ projectId: config.FIREBASE_PROJECT_ID, databaseId: config.FIRESTORE_DATABASE_ID });
+  const engine: EngineContext = {
+    db: firebase.firestore,
+    snapshots: firebaseSnapshotStore(firebase.app, config.FIREBASE_STORAGE_BUCKET ?? `${config.FIREBASE_PROJECT_ID}.appspot.com`),
+    interpreter: layoutRulesInterpreter(),
+    logger,
+    now: () => new Date(),
+    allowPrivateHosts: config.CURRICULUM_FETCH_ALLOW_PRIVATE_HOSTS,
+    dailyExtractionBudget: config.CURRICULUM_DAILY_EXTRACTION_BUDGET,
+  };
   const app = createWorkerApp({
     projectId: config.FIREBASE_PROJECT_ID,
     version: config.SERVICE_VERSION,
     logger,
-    handlers: new Map<string, TaskHandler>(),
+    handlers: new Map<string, TaskHandler>([[RUN_JOB_TASK, curriculumTaskHandler(engine)]]),
     readinessChecks: { firestore: () => checkFirestore(firebase.firestore) },
   });
   const server = app.listen(config.PORT, (err?: Error) => {
@@ -31,7 +40,15 @@ function main(): void {
     }
     logger.info({ port: config.PORT, appEnv: config.APP_ENV }, "content-worker listening");
   });
-  const shutdown = () => server.close(() => process.exit(0));
+  const stopLoops = startCurriculumLoops(engine, {
+    pollIntervalMs: config.CURRICULUM_JOB_POLL_INTERVAL_MS,
+    schedulerIntervalSeconds: config.SCHEDULER_INTERVAL_SECONDS,
+    logger,
+  });
+  const shutdown = () => {
+    stopLoops();
+    server.close(() => process.exit(0));
+  };
   process.on("SIGTERM", shutdown);
   process.on("SIGINT", shutdown);
 }

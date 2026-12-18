@@ -19,22 +19,25 @@ export interface ApiClient {
   get<T>(path: string): Promise<T>;
   post<T>(path: string, body: unknown): Promise<T>;
   put<T>(path: string, body: unknown): Promise<T>;
+  patch<T>(path: string, body: unknown): Promise<T>;
   delete(path: string): Promise<void>;
 }
 
 export function createApiClient(baseUrl: string, getToken: TokenProvider): ApiClient {
   async function request<T>(method: string, path: string, body?: unknown, retried = false): Promise<T> {
     const token = await getToken(retried);
+    // A Blob/File body is sent as-is (document uploads); anything else is JSON.
+    const raw = body instanceof Blob;
     let res: Response;
     try {
       res = await fetch(`${baseUrl}${path}`, {
         method,
         headers: {
           accept: "application/json",
-          ...(body !== undefined ? { "content-type": "application/json" } : {}),
+          ...(raw ? { "content-type": body.type || "application/octet-stream" } : body !== undefined ? { "content-type": "application/json" } : {}),
           ...(token ? { authorization: `Bearer ${token}` } : {}),
         },
-        body: body !== undefined ? JSON.stringify(body) : null,
+        body: raw ? body : body !== undefined ? JSON.stringify(body) : null,
       });
     } catch {
       throw new ApiError(0, "NETWORK", "Unable to reach Content Studio. Check your connection and try again.", null);
@@ -59,6 +62,7 @@ export function createApiClient(baseUrl: string, getToken: TokenProvider): ApiCl
     get: (path) => request("GET", path),
     post: (path, body) => request("POST", path, body),
     put: (path, body) => request("PUT", path, body),
+    patch: (path, body) => request("PATCH", path, body),
     delete: (path) => request("DELETE", path),
   };
 }

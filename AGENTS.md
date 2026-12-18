@@ -3,7 +3,7 @@
 Guidance for humans and AI agents working in this repository.
 
 ## Read first
-`docs/PRODUCT-STRATEGY.md`, `docs/ARCHITECTURE.md`, `docs/DOMAIN-MODEL.md`, `docs/SECURITY-MODEL.md`, `docs/IMPLEMENTATION-ROADMAP.md`, `docs/IMPLEMENTATION-LOG.md`. These are the source of truth. If code and docs disagree, fix one of them in the same PR.
+`docs/PRODUCT-STRATEGY.md`, `docs/ARCHITECTURE.md`, `docs/DOMAIN-MODEL.md`, `docs/SECURITY-MODEL.md`, `docs/CURRICULUM-ENGINE.md`, `docs/IMPLEMENTATION-ROADMAP.md`, `docs/IMPLEMENTATION-LOG.md`. These are the source of truth. If code and docs disagree, fix one of them in the same PR.
 
 ## Ground rules
 - Work only on the approved phase (see roadmap). Do not start the next phase without explicit approval.
@@ -15,16 +15,21 @@ Guidance for humans and AI agents working in this repository.
 - Roles/permissions change only in `packages/domain/src/permissions.ts`, with matching updates to `docs/SECURITY-MODEL.md` §4.2 and unit tests.
 - API request/response shapes are defined in `packages/content-contracts` (Zod). Within `/v1`, only additive changes.
 - Firestore/Storage rules stay deny-by-default for clients.
+- Never fabricate official curriculum data. Official text comes only from official documents, with provenance (URL, SHA-256, pages); synthetic fixtures are labelled as such. Never commit full official documents (`.local/` is git-ignored).
+- Respect each source's `access` record: no automated retrieval from a source marked `not_permitted` (curriculum.gov.mt is). Only platform administrators may change that record.
+- Curriculum logic belongs in `packages/curriculum-engine`, not in new services. Every interpreter output must pass schema validation and grounding, and material changes must go through review.
+- No real AI provider keys or paid services without explicit approval; use `layout-rules` or the `mock-llm` test double.
 
 ## Commands (run from repo root)
 | Task | Command |
 | --- | --- |
 | Install | `npm ci` |
-| Dev (emulators + seed + api + web) | `npm run dev` |
+| Dev (emulators + seed + api + worker + web) | `npm run dev` |
 | Lint | `npm run lint` |
 | Typecheck | `npm run typecheck` |
 | Unit tests | `npm test` |
-| Auth/authz + rules tests (emulators) | `npm run test:integration` |
+| Auth/authz, rules and curriculum scenario tests (emulators) | `npm run test:integration` |
+| Import full official PDFs from `.local/official-documents/` | `npm run curriculum:import-local` |
 | E2E (emulators + Playwright) | `npm run test:e2e` |
 | Build | `npm run build` |
 

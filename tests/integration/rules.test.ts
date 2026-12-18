@@ -34,7 +34,29 @@ afterAll(async () => {
   await env.cleanup();
 });
 
-const COLLECTIONS = ["organisations", "workspaces", "memberships", "platformAdmins", "auditEvents", "userProfiles"];
+const COLLECTIONS = [
+  "organisations",
+  "workspaces",
+  "memberships",
+  "platformAdmins",
+  "auditEvents",
+  "userProfiles",
+  // Curriculum engine (Phase 2): served only through the API, never to browsers or the PWA directly.
+  "platformRoles",
+  "curriculumSources",
+  "curriculumDocuments",
+  "curriculumDocumentVersions",
+  "learningObjectives",
+  "objectiveRevisions",
+  "curriculumVersions",
+  "curriculumChangeSets",
+  "curriculumJobs",
+  "curriculumEvents",
+  "learningPackages",
+  "contentAlignments",
+  "coverageSnapshots",
+  "supplementaryObjectives",
+];
 
 describe("Firestore rules", () => {
   it.each(COLLECTIONS)("denies unauthenticated reads and writes on %s", async (name) => {
@@ -68,5 +90,7 @@ describe("Storage rules", () => {
     await assertFails(uploadString(ref(anon, "media/x.txt"), "x"));
     await assertFails(uploadString(ref(user, "media/x.txt"), "x"));
     await assertFails(getBytes(ref(user, "published/release.json")));
+    await assertFails(getBytes(ref(user, "curriculum-snapshots/any")));
+    await assertFails(uploadString(ref(user, "curriculum-snapshots/any"), "x"));
   });
 });

@@ -4,9 +4,13 @@ Headless educational CMS for creating, reviewing and publishing curriculum-align
 (`cms.learnapy.com`). It is independent of the Learnapy Learning App (`app.learnapy.com`), which will consume
 published content through a versioned Content Delivery API. The Studio stores **no learner data**.
 
-**Status: Phase 1 — Foundation.** Sign-in, roles and permissions, server-side authorisation, admin shell,
-workspace members, audit log and platform organisation management work locally against the Firebase Emulator
-Suite. Curriculum, content, review, publishing, AI and analytics modules are shown as *Planned*.
+**Status: Phase 2 — Curriculum Intelligence Engine.** Phase 1 delivered sign-in, roles and permissions, server-side
+authorisation, the admin shell, workspace members, the audit log and platform organisation management. Phase 2 adds
+the canonical curriculum engine: a source registry, manual upload and monitored sync, extraction with grounding,
+versioned objectives with change review and rollback, content alignment, coverage and a Delivery API. It also adds
+the **Curriculum** and **Learning Objectives** modules. Everything runs locally against the Firebase Emulator Suite.
+Content authoring, review, publishing, AI generation and analytics are still shown as *Planned*. See
+[`docs/CURRICULUM-ENGINE.md`](docs/CURRICULUM-ENGINE.md).
 See [`docs/IMPLEMENTATION-ROADMAP.md`](docs/IMPLEMENTATION-ROADMAP.md).
 
 ## Prerequisites
@@ -34,11 +38,13 @@ npm run dev
 | --- | --- |
 | Admin web (Vite) | http://localhost:5173 (port: `ADMIN_WEB_PORT`) |
 | Content API | http://127.0.0.1:8081 (`/healthz`, `/readyz`, `/v1/*`; also proxied at `/api` by Vite) |
-| Content worker | http://127.0.0.1:8082 (`/healthz`, `/readyz`) |
+| Content worker | http://127.0.0.1:8082 (`/healthz`, `/readyz`; runs curriculum jobs and the scheduler tick in-process) |
 | Firebase Emulator UI | http://127.0.0.1:4000 |
 | Auth / Firestore / Storage emulators | 9099 / 8085 / 9199 |
 
-It also seeds **synthetic** data once the emulators are ready. Emulator data is in-memory and is lost when the
+It also seeds **synthetic** organisations and users once the emulators are ready, plus the Malta curriculum taxonomy and
+short **verbatim excerpts** of official Malta Year 7 documents, imported through the real pipeline (provenance in
+`packages/curriculum-engine/fixtures/official/provenance.json`). Emulator data is in-memory and is lost when the
 emulators stop; re-run `npm run seed` (or `npm run seed -- --reset` to wipe first) at any time.
 
 To run the pieces separately: `npm run emulators`, `npm run seed`, `npm run dev:api`, `npm run dev:worker`, `npm run dev:web`.
@@ -55,11 +61,22 @@ All passwords: `Studio-Local-Only-1` (meaningless outside the Auth emulator).
 | `educator@learnapy.test` | Educator — *Primary Mathematics* |
 | `reviewer@learnapy.test` | Content Reviewer — *Primary Mathematics* |
 | `publisher@learnapy.test` | Publisher — organisation-wide (*Synthetic Demo Organisation*) |
+| `orgadmin@learnapy.test` | Organisation Administrator — organisation-wide (*Synthetic Demo Organisation*) |
+| `viewer@learnapy.test` | Read-only — *Primary Mathematics* |
+| `curriculum@learnapy.test` | Curriculum Admin (platform; manages canonical sources, uploads and reviews; no workspace) |
+| `curriculum-reviewer@learnapy.test` | Curriculum Reviewer (platform; approves, rejects and rolls back change sets) |
 | `noaccess@learnapy.test` | Signed-in user with **no** Studio access (sees "No access yet") |
 | `unverified@learnapy.test` | Email not verified (blocked until verified) |
 
 Password-reset emails are not sent by the emulator; the reset link appears in the Emulator UI (Authentication tab)
 and in the emulator log.
+
+### Full official documents (optional, local only)
+
+The live curriculum.gov.mt site forbids automated access, so the Studio never fetches it. To work with the complete
+Year 7 syllabi, download the PDFs listed in `packages/curriculum-engine/registry/mt-documents.json` by hand into
+`.local/official-documents/` (git-ignored; never commit them), then run `npm run seed -- --reset --local-documents`, or
+`npm run curriculum:import-local` against a running stack. New versions show up under Curriculum → Changes for review.
 
 ## Commands
 
@@ -68,7 +85,7 @@ and in the emulator log.
 | Lint | `npm run lint` |
 | Typecheck | `npm run typecheck` |
 | Unit tests | `npm test` |
-| Auth/authz + Firestore/Storage rules tests (starts emulators) | `npm run test:integration` |
+| Auth/authz, rules and curriculum scenario tests (starts emulators) | `npm run test:integration` |
 | End-to-end tests (starts emulators, API and web) | `npm run test:e2e` |
 | Production build | `npm run build` |
 
@@ -80,13 +97,14 @@ first (they use the same ports). E2E screenshots are written to `tests/e2e/.arti
 ```
 apps/admin-web/            React + Vite admin SPA (Firebase Auth client only)
 services/content-api/      Express API: authn, authz, validation, audit (Cloud Run)
-services/content-worker/   Task worker skeleton for Cloud Tasks (Cloud Run, internal)
+services/content-worker/   Curriculum job runner and Cloud Tasks target (Cloud Run, internal)
 packages/domain/           Roles, permissions, policy, entities (pure TypeScript)
+packages/curriculum-engine/ Server-only curriculum engine, source registry and official excerpt fixtures
 packages/content-contracts/ Versioned Zod API contracts and error envelope
 packages/server-core/      Shared server runtime: env validation, logging, correlation IDs, errors, Firebase Admin
 packages/ui/               Learnapy brand tokens and accessible UI primitives (shadcn/ui pattern)
 infrastructure/            Firebase rules/indexes, environment templates, deployment notes
-scripts/                   Emulator seed (synthetic data)
+scripts/                   Emulator seed and local curriculum import
 tests/                     Emulator integration tests and Playwright e2e
 docs/                      Product, architecture, domain, security, roadmap, implementation log
 ```
@@ -110,7 +128,7 @@ rules deny all client access. Full details: [`docs/SECURITY-MODEL.md`](docs/SECU
 ## Documentation
 
 [Product strategy](docs/PRODUCT-STRATEGY.md) · [Architecture](docs/ARCHITECTURE.md) · [Domain model](docs/DOMAIN-MODEL.md) ·
-[Security model](docs/SECURITY-MODEL.md) · [Design system](docs/DESIGN-SYSTEM.md) · [Roadmap](docs/IMPLEMENTATION-ROADMAP.md) ·
+[Security model](docs/SECURITY-MODEL.md) · [Curriculum engine](docs/CURRICULUM-ENGINE.md) · [Phase 2 audit](docs/PHASE2-AUDIT.md) · [Design system](docs/DESIGN-SYSTEM.md) · [Roadmap](docs/IMPLEMENTATION-ROADMAP.md) ·
 [Implementation log](docs/IMPLEMENTATION-LOG.md) · [Agent guidance](AGENTS.md)
 
 ## Troubleshooting

@@ -1,10 +1,31 @@
 import type { Membership, Organisation, Workspace } from "./entities.js";
-import { PERMISSIONS, permissionsForRoles, type Permission, type WorkspaceRole } from "./permissions.js";
+import {
+  PERMISSIONS,
+  permissionsForRoles,
+  platformPermissionsForRoles,
+  type Permission,
+  type PlatformPermission,
+  type PlatformRole,
+  type WorkspaceRole,
+} from "./permissions.js";
 
 export interface Principal {
   uid: string;
   email: string | null;
   isPlatformAdmin: boolean;
+  /** Global curriculum roles from `platformRoles/{uid}`; `platform_admin` is implied by `isPlatformAdmin`. */
+  platformRoles?: readonly PlatformRole[];
+}
+
+export function effectivePlatformRoles(principal: Principal): PlatformRole[] {
+  const roles = new Set<PlatformRole>(principal.platformRoles ?? []);
+  if (principal.isPlatformAdmin) roles.add("platform_admin");
+  else roles.delete("platform_admin");
+  return [...roles];
+}
+
+export function resolvePlatformPermissions(principal: Principal): Set<PlatformPermission> {
+  return platformPermissionsForRoles(effectivePlatformRoles(principal));
 }
 
 export interface WorkspaceAccess {

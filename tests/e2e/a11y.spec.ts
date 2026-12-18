@@ -33,16 +33,66 @@ test("sign-in, overview, members, dialogs and planned modules meet WCAG AA", asy
   await page.keyboard.press("Escape");
 
   await page.goto("/w/ws-primary-maths/settings");
-  await expect(page.getByText("Workspace details")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Workspace details" })).toBeVisible();
   await expectNoViolations(page, "Settings");
 
-  await page.goto("/w/ws-primary-maths/curriculum");
-  await expect(page.getByText("Curriculum is not available yet")).toBeVisible();
+  await page.goto("/w/ws-primary-maths/content");
+  await expect(page.getByText("Content Library is not available yet")).toBeVisible();
   await expectNoViolations(page, "Planned module");
 
   await page.goto("/platform/organisations");
   await expect(page.getByRole("heading", { name: "Organisations" })).toBeVisible();
   await expectNoViolations(page, "Organisations");
+});
+
+test("Curriculum and Learning Objectives modules meet WCAG AA", async ({ page }) => {
+  await signInAs(page, "curriculum");
+  await expect(page).toHaveURL(/\/platform\/curriculum/);
+  await expect(page.getByText("Mathematics · Years 7 and 8")).toBeVisible();
+  await expectNoViolations(page, "Curriculum overview (staff)");
+
+  for (const [tab, marker] of [
+    ["explorer", "Year 7"],
+    ["versions", "2025/26"],
+    ["changes", "Synthetic demo document (v2)"],
+    ["sources", "Automated access not permitted"],
+    ["sync", "Sync and upload runs"],
+    ["health", "Background jobs"],
+  ] as const) {
+    await page.goto(`/platform/curriculum/${tab}`);
+    await expect(page.getByText(marker).first()).toBeVisible();
+    await expectNoViolations(page, `Curriculum ${tab}`);
+  }
+
+  await page.goto("/platform/curriculum/changes");
+  await page.getByRole("link", { name: /Synthetic demo document \(v2\)/ }).click();
+  await expect(page.getByRole("button", { name: "Approve changes" })).toBeVisible();
+  await expectNoViolations(page, "Change set review");
+
+  await page.goto("/platform/curriculum/sources");
+  await page.getByRole("button", { name: "Upload official document" }).first().click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expectNoViolations(page, "Upload dialog");
+  await page.keyboard.press("Escape");
+
+  await page.goto("/platform/objectives?cw=mt-lof--mathematics--years-7-8");
+  await expect(page.getByText("I can identify odd and even numbers.").first()).toBeVisible();
+  await expectNoViolations(page, "Objective catalogue");
+  await page.getByRole("link", { name: "I can identify odd and even numbers." }).first().click();
+  await expect(page.getByText("Revision history")).toBeVisible();
+  await expectNoViolations(page, "Objective detail");
+});
+
+test("organisation Curriculum views meet WCAG AA", async ({ page }) => {
+  await signInAs(page, "orgadmin");
+  await expectOnOverview(page);
+  await page.goto("/w/ws-primary-maths/curriculum/coverage");
+  await expect(page.getByText("How coverage is counted")).toBeVisible();
+  await expectNoViolations(page, "Coverage");
+  await page.goto("/w/ws-primary-maths/curriculum");
+  await page.getByRole("button", { name: "Manage selection" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expectNoViolations(page, "Curriculum selection dialog");
 });
 
 test("no-access screen meets WCAG AA", async ({ page }) => {

@@ -1,0 +1,117 @@
+{
+  "$comment": "Malta Learning Outcomes Framework, Years 7-8. Taxonomy names are taken from the official documents; Maltese 'Rotta N' is mapped to 'Track N' (same programme pathway). Automated access is not permitted by the gov.mt Terms of Use (docs/PHASE2-AUDIT.md section 2.1), so documents arrive by manual upload.",
+  "taxonomy": {
+    "jurisdictions": [{ "id": "mt", "name": "Malta", "countryCode": "MT", "locales": ["en", "mt"] }],
+    "frameworks": [
+      {
+        "id": "mt-lof",
+        "jurisdictionId": "mt",
+        "name": "Learning Outcomes Framework (LOF)",
+        "authority": "Directorate for Learning and Assessment Programmes",
+        "languages": ["en", "mt"],
+        "website": "https://curriculum.gov.mt/resources/syllabi-and-learning-outcomes/"
+      }
+    ],
+    "subjects": [
+      { "id": "mt-lof--mathematics", "frameworkId": "mt-lof", "slug": "mathematics", "names": { "en": "Mathematics", "mt": "Matematika" }, "order": 1 },
+      { "id": "mt-lof--maltese", "frameworkId": "mt-lof", "slug": "maltese", "names": { "en": "Maltese", "mt": "Malti" }, "order": 2 },
+      { "id": "mt-lof--science", "frameworkId": "mt-lof", "slug": "science", "names": { "en": "Science", "mt": "Xjenza" }, "order": 3 }
+    ],
+    "stages": [{ "id": "mt-lof--years-7-8", "frameworkId": "mt-lof", "names": { "en": "Years 7 and 8" }, "order": 3 }],
+    "levels": [
+      { "id": "mt-lof--year-7", "frameworkId": "mt-lof", "stageId": "mt-lof--years-7-8", "names": { "en": "Year 7", "mt": "Is-Seba' Sena" }, "order": 7 },
+      { "id": "mt-lof--year-8", "frameworkId": "mt-lof", "stageId": "mt-lof--years-7-8", "names": { "en": "Year 8" }, "order": 8 }
+    ],
+    "tracks": [
+      { "id": "mt-lof--ccp", "frameworkId": "mt-lof", "code": "CCP", "names": { "en": "Core Curriculum Programme" }, "order": 0, "description": "Core Curriculum Programme (CCP)" },
+      { "id": "mt-lof--track-1", "frameworkId": "mt-lof", "code": "Track 1", "names": { "en": "Track 1", "mt": "Rotta 1" }, "order": 1, "description": "Programme track 1" },
+      { "id": "mt-lof--track-2", "frameworkId": "mt-lof", "code": "Track 2", "names": { "en": "Track 2", "mt": "Rotta 2" }, "order": 2, "description": "Programme track 2" },
+      { "id": "mt-lof--track-3", "frameworkId": "mt-lof", "code": "Track 3", "names": { "en": "Track 3", "mt": "Rotta 3" }, "order": 3, "description": "Programme track 3" }
+    ],
+    "curriculumWorkspaces": [
+      {
+        "id": "mt-lof--mathematics--years-7-8",
+        "jurisdictionId": "mt",
+        "frameworkId": "mt-lof",
+        "subjectId": "mt-lof--mathematics",
+        "stageId": "mt-lof--years-7-8",
+        "levelIds": ["mt-lof--year-7", "mt-lof--year-8"],
+        "trackIds": ["mt-lof--ccp", "mt-lof--track-1", "mt-lof--track-2", "mt-lof--track-3"],
+        "language": "en",
+        "status": "active",
+        "coverageRequirements": {}
+      },
+      {
+        "id": "mt-lof--maltese--years-7-8",
+        "jurisdictionId": "mt",
+        "frameworkId": "mt-lof",
+        "subjectId": "mt-lof--maltese",
+        "stageId": "mt-lof--years-7-8",
+        "levelIds": ["mt-lof--year-7", "mt-lof--year-8"],
+        "trackIds": ["mt-lof--track-1", "mt-lof--track-2", "mt-lof--track-3"],
+        "language": "mt",
+        "status": "active",
+        "coverageRequirements": {}
+      },
+      {
+        "id": "mt-lof--science--years-7-8",
+        "jurisdictionId": "mt",
+        "frameworkId": "mt-lof",
+        "subjectId": "mt-lof--science",
+        "stageId": "mt-lof--years-7-8",
+        "levelIds": ["mt-lof--year-7", "mt-lof--year-8"],
+        "trackIds": ["mt-lof--ccp"],
+        "language": "en",
+        "status": "active",
+        "coverageRequirements": {}
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "mt-curriculum-gov-mt",
+      "name": "curriculum.gov.mt — Syllabi and Learning Outcomes",
+      "authorityName": "Directorate for Learning and Assessment Programmes",
+      "jurisdictionId": "mt",
+      "frameworkId": "mt-lof",
+      "adapter": "html-index",
+      "sourceUrl": "https://curriculum.gov.mt/resources/syllabi-and-learning-outcomes/",
+      "sourceType": "html_index",
+      "allowedDomains": ["curriculum.gov.mt", "malti.skola.edu.mt"],
+      "supportedSubjects": ["mt-lof--mathematics", "mt-lof--maltese", "mt-lof--science"],
+      "supportedLevels": ["mt-lof--year-7"],
+      "syncStrategy": "incremental",
+      "syncFrequency": "daily",
+      "access": {
+        "automated": "not_permitted",
+        "reason": "The gov.mt Terms of Use prohibit robots, spiders and page-scraping of the site's content. The site also serves an automated-traffic challenge. Written permission or an official feed is required before automated sync.",
+        "evidenceUrl": "https://www.gov.mt/en/Pages/Terms-of-use.aspx",
+        "reviewedAt": "2026-12-18",
+        "reviewedBy": "Phase 2 audit"
+      },
+      "licensing": {
+        "reuse": "unconfirmed",
+        "notes": "No explicit reuse licence for curriculum text was found. Official wording is stored verbatim with provenance; simplified rewording is disabled until reuse is confirmed.",
+        "termsUrl": "https://www.gov.mt/en/Pages/Terms-of-use.aspx"
+      },
+      "enabled": true,
+      "discovery": {
+        "maxDepth": 2,
+        "followLinks": ["curriculum\\.gov\\.mt/years-7-and-8-learning-outcomes", "malti\\.skola\\.edu\\.mt/sillabi-godda/livell-7"],
+        "documentLinks": [{ "match": "\\.pdf$", "format": "pdf" }],
+        "classificationRules": [
+          { "allOf": ["syllabus_maths_yr07_ccp"], "target": { "curriculumWorkspaceId": "mt-lof--mathematics--years-7-8", "levelId": "mt-lof--year-7", "trackId": "mt-lof--ccp", "academicYear": "2025/26", "language": "en", "layoutProfile": "numbered-outcomes-by-strand" } },
+          { "allOf": ["syllabus_maths_yr07_track_1"], "target": { "curriculumWorkspaceId": "mt-lof--mathematics--years-7-8", "levelId": "mt-lof--year-7", "trackId": "mt-lof--track-1", "academicYear": "2025/26", "language": "en", "layoutProfile": "numbered-outcomes-by-strand" } },
+          { "allOf": ["syllabus_maths_yr07_track_2"], "target": { "curriculumWorkspaceId": "mt-lof--mathematics--years-7-8", "levelId": "mt-lof--year-7", "trackId": "mt-lof--track-2", "academicYear": "2025/26", "language": "en", "layoutProfile": "numbered-outcomes-by-strand" } },
+          { "allOf": ["syllabus_maths_yr07_track_3"], "target": { "curriculumWorkspaceId": "mt-lof--mathematics--years-7-8", "levelId": "mt-lof--year-7", "trackId": "mt-lof--track-3", "academicYear": "2025/26", "language": "en", "layoutProfile": "numbered-outcomes-by-strand" } },
+          { "allOf": ["Programm-Rotta-1-Livell-7"], "target": { "curriculumWorkspaceId": "mt-lof--maltese--years-7-8", "levelId": "mt-lof--year-7", "trackId": "mt-lof--track-1", "language": "mt", "layoutProfile": "numbered-outcomes-by-section" } },
+          { "allOf": ["Programm-Rotta-2-Livell-7"], "target": { "curriculumWorkspaceId": "mt-lof--maltese--years-7-8", "levelId": "mt-lof--year-7", "trackId": "mt-lof--track-2", "language": "mt", "layoutProfile": "numbered-outcomes-by-section" } },
+          { "allOf": ["Programm-Rotta-3-Livell-7"], "target": { "curriculumWorkspaceId": "mt-lof--maltese--years-7-8", "levelId": "mt-lof--year-7", "trackId": "mt-lof--track-3", "language": "mt", "layoutProfile": "numbered-outcomes-by-section" } },
+          { "allOf": ["syllabus_science_new_yr07_CCP"], "target": { "curriculumWorkspaceId": "mt-lof--science--years-7-8", "levelId": "mt-lof--year-7", "trackId": "mt-lof--ccp", "academicYear": "2025/26", "language": "en", "layoutProfile": "unit-numbered-outcomes" } },
+          { "allOf": ["syllabus_science_new_yr07\\.pdf"], "target": { "curriculumWorkspaceId": "mt-lof--science--years-7-8", "levelId": "mt-lof--year-7", "trackId": null, "academicYear": "2025/26", "language": "en", "layoutProfile": "unit-numbered-outcomes", "layoutOptions": { "excludeUnitPattern": "CCP" } } }
+        ]
+      },
+      "limits": { "maxDocumentBytes": 15728640, "requestTimeoutMs": 30000, "maxDocumentsPerRun": 200, "requestsPerMinute": 10 }
+    }
+  ]
+}

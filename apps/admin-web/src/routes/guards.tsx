@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Navigate, Outlet, useLocation, useParams } from "react-router";
 import { EmptyState } from "@learnapy/ui";
 import { useAuth } from "../auth/auth-context";
@@ -48,6 +48,7 @@ export function HomeRedirect() {
   const target = me.workspaces.find((w) => w.workspace.id === remembered) ?? me.workspaces[0];
   if (target) return <Navigate to={`/w/${target.workspace.id}/overview`} replace />;
   if (me.isPlatformAdmin) return <Navigate to="/platform/organisations" replace />;
+  if (me.platformPermissions.includes("canonical.read")) return <Navigate to="/platform/curriculum" replace />;
   return <NoAccessPage />;
 }
 
@@ -78,20 +79,36 @@ export function WorkspaceRoute() {
   );
 }
 
+/** Platform area: platform administrators and curriculum staff. Each page narrows further; the API enforces access. */
 export function PlatformRoute() {
   const me = useSession();
   const remembered = me.workspaces.find((w) => w.workspace.id === lastWorkspace()) ?? null;
+  const allowed = me.isPlatformAdmin || me.platformRoles.length > 0;
   return (
     <WorkspaceProvider value={remembered}>
-      {me.isPlatformAdmin ? (
+      {allowed ? (
         <AppShell />
       ) : (
         <AppShell>
           <EmptyState
             illustration={<Mascot pose="worried" size={120} />}
-            title="Platform administrators only" description="You do not have permission to manage organisations." />
+            title="Platform staff only"
+            description="This area is for platform administrators and curriculum staff."
+          />
         </AppShell>
       )}
     </WorkspaceProvider>
+  );
+}
+
+export function PlatformAdminOnly({ children }: { children: ReactNode }) {
+  const me = useSession();
+  if (me.isPlatformAdmin) return <>{children}</>;
+  return (
+    <EmptyState
+      illustration={<Mascot pose="worried" size={120} />}
+      title="Platform administrators only"
+      description="You do not have permission to manage organisations."
+    />
   );
 }

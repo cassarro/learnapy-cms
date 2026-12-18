@@ -12,6 +12,8 @@ export const ERROR_CODES = [
   "PAYLOAD_TOO_LARGE",
   "INTERNAL",
   "NOT_READY",
+  "SOURCE_ACCESS_NOT_PERMITTED",
+  "UNRESOLVED_CHANGES",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -28,6 +30,8 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   PAYLOAD_TOO_LARGE: 413,
   INTERNAL: 500,
   NOT_READY: 503,
+  SOURCE_ACCESS_NOT_PERMITTED: 409,
+  UNRESOLVED_CHANGES: 409,
 };
 
 export const errorDetailSchema = z.object({

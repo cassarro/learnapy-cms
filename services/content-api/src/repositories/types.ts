@@ -1,4 +1,4 @@
-import type { AuditEvent, AuditOutcome, Membership, Organisation, Workspace, WorkspaceRole } from "@learnapy/domain";
+import type { AuditEvent, AuditOutcome, Membership, Organisation, PlatformRole, Workspace, WorkspaceRole } from "@learnapy/domain";
 
 export interface NewOrganisation {
   name: string;
@@ -28,6 +28,8 @@ export interface MembershipWrite {
 
 export interface StudioRepository {
   isPlatformAdmin(uid: string): Promise<boolean>;
+  /** Curriculum roles from `platformRoles/{uid}` (never platform_admin). */
+  getPlatformRoles(uid: string): Promise<PlatformRole[]>;
   getOrganisation(id: string): Promise<Organisation | null>;
   getOrganisations(ids: string[]): Promise<Organisation[]>;
   listOrganisations(limit: number): Promise<Organisation[]>;

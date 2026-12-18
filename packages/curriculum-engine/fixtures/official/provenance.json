@@ -1,0 +1,34 @@
+{
+  "$comment": "Short verbatim excerpts of official Malta curriculum documents, used only as test fixtures. Text was extracted with unpdf from archived copies (Internet Archive) of the official PDFs; the live site blocks automated access (docs/PHASE2-AUDIT.md). Regenerate with scripts/dev/make-fixtures.mts from PDFs downloaded manually to .local/official-documents/.",
+  "retrievedOn": "2026-12-18",
+  "files": {
+    "maths-y7-track-1.txt": {
+      "officialUrl": "https://curriculum.gov.mt/wp-content/uploads/2025/07/syllabus_maths_yr07_track_1_Sept-2025.pdf",
+      "archivedFrom": "https://web.archive.org/web/2025id_/https://curriculum.gov.mt/wp-content/uploads/2025/07/syllabus_maths_yr07_track_1_Sept-2025.pdf",
+      "sha256": "c8f2f9fcce4f8989ac8f21803e701ddca2aa07a23cfe3dbef77db8da0072a7db",
+      "pages": [1, 2],
+      "publisher": "curriculum.gov.mt"
+    },
+    "maths-y7-track-2.txt": {
+      "officialUrl": "https://curriculum.gov.mt/wp-content/uploads/2025/07/syllabus_maths_yr07_track_2_Sept-2025.pdf",
+      "archivedFrom": "https://web.archive.org/web/2025id_/https://curriculum.gov.mt/wp-content/uploads/2025/07/syllabus_maths_yr07_track_2_Sept-2025.pdf",
+      "sha256": "5923927fc193dc2f970be94cf3338f106210c94347364a43c7556995e4416239",
+      "pages": [1, 2],
+      "publisher": "curriculum.gov.mt"
+    },
+    "maltese-y7-rotta-1.txt": {
+      "officialUrl": "http://malti.skola.edu.mt/wp-content/uploads/2018/05/Programm-Rotta-1-Livell-7-7-sena.pdf",
+      "archivedFrom": "https://web.archive.org/web/2018id_/http://malti.skola.edu.mt/wp-content/uploads/2018/05/Programm-Rotta-1-Livell-7-7-sena.pdf",
+      "sha256": "89d9467a73a397258931b71e174df21a5700bec48d7aea380b4fd432930f9b35",
+      "pages": [1, 2],
+      "publisher": "malti.skola.edu.mt (linked from curriculum.gov.mt Years 7-8)"
+    },
+    "science-y7-unit-7-1.txt": {
+      "officialUrl": "https://curriculum.gov.mt/wp-content/uploads/2025/06/syllabus_science_new_yr07.pdf",
+      "archivedFrom": "https://web.archive.org/web/2025id_/https://curriculum.gov.mt/wp-content/uploads/2025/06/syllabus_science_new_yr07.pdf",
+      "sha256": "2a9f70d0a91ba1be71e29c3bc8be510063f6bb1772a39c9c76e65ca74fd3b5ff",
+      "pages": [1, 7, 10],
+      "publisher": "curriculum.gov.mt"
+    }
+  }
+}

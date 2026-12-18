@@ -17,7 +17,7 @@ vi.mock("../auth/auth-context", async (importOriginal) => ({
 const { routes } = await import("./router");
 
 function api(get: ApiClient["get"]): ApiClient {
-  return { get, post: vi.fn(), put: vi.fn(), delete: vi.fn() };
+  return { get, post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() };
 }
 
 function renderAt(path: string) {
@@ -34,6 +34,8 @@ function renderAt(path: string) {
 const me: MeResponse = {
   user: { uid: "u1", email: "creator@example.test", displayName: "Casey Creator", emailVerified: true },
   isPlatformAdmin: false,
+  platformRoles: [],
+  platformPermissions: [],
   workspaces: [
     {
       workspace: {
@@ -43,6 +45,7 @@ const me: MeResponse = {
         slug: "synthetic",
         description: "",
         defaultLocale: "en-GB",
+        curriculumWorkspaceIds: [],
         status: "active",
         createdAt: "2026-01-01T00:00:00.000Z",
         updatedAt: "2026-01-01T00:00:00.000Z",
@@ -102,6 +105,13 @@ describe("route protection", () => {
 
   it("refuses platform administration to non-admins", async () => {
     authState.current = { status: "signed-in", user: { uid: "u1" } as AuthState["user"], api: api(vi.fn().mockResolvedValue(me)) };
+    renderAt("/platform/organisations");
+    expect(await screen.findByText("Platform staff only")).toBeTruthy();
+  });
+
+  it("keeps organisation administration from curriculum staff", async () => {
+    const staff = { ...me, platformRoles: ["curriculum_admin"], platformPermissions: ["canonical.read", "canonical.sources.manage", "canonical.review"] };
+    authState.current = { status: "signed-in", user: { uid: "u1" } as AuthState["user"], api: api(vi.fn().mockResolvedValue(staff)) };
     renderAt("/platform/organisations");
     expect(await screen.findByText("Platform administrators only")).toBeTruthy();
   });
