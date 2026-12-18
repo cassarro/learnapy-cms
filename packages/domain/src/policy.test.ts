@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canModifyMembership, resolveWorkspaceAccess, type Principal } from "./policy.js";
+import { canModifyMembership, effectivePlatformRoles, resolvePlatformPermissions, resolveWorkspaceAccess, type Principal } from "./policy.js";
 import { PERMISSIONS } from "./permissions.js";
 
 const ws = { id: "ws1", organisationId: "org1", status: "active" as const };
@@ -47,6 +47,21 @@ describe("resolveWorkspaceAccess", () => {
   it("grants platform admins everything", () => {
     const access = resolveWorkspaceAccess({ ...alice, isPlatformAdmin: true }, { ...ws, status: "archived" }, null, []);
     expect(access.permissions.size).toBe(PERMISSIONS.length);
+  });
+});
+
+describe("platform curriculum roles", () => {
+  it("grant canonical permissions but no workspace access", () => {
+    const curator: Principal = { ...alice, platformRoles: ["curriculum_admin"] };
+    expect([...resolvePlatformPermissions(curator)].sort()).toEqual(["canonical.read", "canonical.review", "canonical.sources.manage"]);
+    expect(resolveWorkspaceAccess(curator, ws, org, []).permissions.size).toBe(0);
+  });
+
+  it("ignore a stored platform_admin role unless the principal is a platform admin", () => {
+    const spoofed: Principal = { ...alice, platformRoles: ["platform_admin"] };
+    expect(effectivePlatformRoles(spoofed)).toEqual([]);
+    expect(resolvePlatformPermissions(spoofed).has("platform.manage")).toBe(false);
+    expect(effectivePlatformRoles({ ...alice, isPlatformAdmin: true })).toEqual(["platform_admin"]);
   });
 });
 

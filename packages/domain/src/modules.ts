@@ -16,8 +16,8 @@ export interface StudioModule {
 /** Navigation modules. Status reflects what is actually implemented. */
 export const STUDIO_MODULES: readonly StudioModule[] = [
   { id: "overview", label: "Overview", path: "overview", status: "available", phase: 1, requiredPermission: "workspace.read", summary: "Workspace summary, your roles and recent activity." },
-  { id: "curriculum", label: "Curriculum", path: "curriculum", status: "planned", phase: 2, requiredPermission: "curriculum.read", summary: "Countries, frameworks, subjects, stages and levels modelled as data." },
-  { id: "objectives", label: "Learning Objectives", path: "objectives", status: "planned", phase: 2, requiredPermission: "objectives.read", summary: "Hierarchical objectives aligned to frameworks, with cross-framework mapping." },
+  { id: "curriculum", label: "Curriculum", path: "curriculum", status: "available", phase: 2, requiredPermission: "curriculum.read", summary: "Official curricula, sources, sync history, versions, detected changes and coverage." },
+  { id: "objectives", label: "Learning Objectives", path: "objectives", status: "available", phase: 2, requiredPermission: "objectives.read", summary: "Searchable objective catalogue with official wording, revisions, alignment and coverage." },
   { id: "content", label: "Content Library", path: "content", status: "planned", phase: 3, requiredPermission: "content.read", summary: "Lessons, explanations, questions and activities with immutable versions." },
   { id: "ai-generation", label: "AI Generation", path: "ai-generation", status: "planned", phase: 6, requiredPermission: "ai.generate", summary: "Objective-aligned drafts generated asynchronously, always human-reviewed." },
   { id: "templates", label: "Activity Templates", path: "templates", status: "planned", phase: 3, requiredPermission: "templates.read", summary: "Schema-driven activity types rendered by the Learning App." },

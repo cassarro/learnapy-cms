@@ -1,8 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { PERMISSIONS, ROLE_PERMISSIONS, WORKSPACE_ROLES, permissionsForRoles, sortPermissions, type Permission, type Role } from "./permissions.js";
+import {
+  PERMISSIONS,
+  PLATFORM_PERMISSIONS,
+  PLATFORM_ROLE_PERMISSIONS,
+  PLATFORM_ROLES,
+  ROLE_PERMISSIONS,
+  WORKSPACE_ROLES,
+  permissionsForRoles,
+  platformPermissionsForRoles,
+  sortPermissions,
+  sortPlatformPermissions,
+  type Permission,
+  type Role,
+} from "./permissions.js";
 
 // Mirrors docs/SECURITY-MODEL.md §4.2. Changing either requires changing both.
 const EXPECTED: Record<Exclude<Role, "platform_admin">, Permission[]> = {
+  organisation_admin: [
+    "workspace.read", "workspace.manage", "members.read", "members.manage", "audit.read",
+    "curriculum.read", "curriculum.manage", "objectives.read", "objectives.manage", "content.read",
+    "templates.read", "media.read", "review.read", "publishing.read", "analytics.read",
+  ],
+  viewer: ["workspace.read", "curriculum.read", "objectives.read", "content.read", "templates.read", "media.read"],
   curriculum_manager: [
     "workspace.read", "workspace.manage", "members.read", "members.manage", "audit.read",
     "curriculum.read", "curriculum.manage", "objectives.read", "objectives.manage", "content.read",
@@ -46,10 +65,35 @@ describe("role permission matrix", () => {
     expect(publishers).toEqual(["publisher"]);
   });
 
+  it("viewer is strictly read-only", () => {
+    expect(ROLE_PERMISSIONS.viewer.every((p) => p.endsWith(".read"))).toBe(true);
+  });
+
   it("unions permissions across roles", () => {
     const perms = permissionsForRoles(["content_reviewer", "publisher"]);
     expect(perms.has("review.decide")).toBe(true);
     expect(perms.has("publishing.publish")).toBe(true);
     expect(perms.has("members.manage")).toBe(false);
+  });
+});
+
+// Mirrors docs/CURRICULUM-ENGINE.md §4.
+describe("platform role permission matrix", () => {
+  it("platform_admin holds every platform permission", () => {
+    expect(sortPlatformPermissions(PLATFORM_ROLE_PERMISSIONS.platform_admin)).toEqual([...PLATFORM_PERMISSIONS]);
+  });
+
+  it("curriculum_admin manages sources and reviews but cannot manage organisations", () => {
+    const perms = platformPermissionsForRoles(["curriculum_admin"]);
+    expect(sortPlatformPermissions(perms)).toEqual(["canonical.read", "canonical.sources.manage", "canonical.review"]);
+  });
+
+  it("curriculum_reviewer reviews but cannot change sources", () => {
+    const perms = platformPermissionsForRoles(["curriculum_reviewer"]);
+    expect(sortPlatformPermissions(perms)).toEqual(["canonical.read", "canonical.review"]);
+  });
+
+  it("no workspace role can be a platform role", () => {
+    for (const role of WORKSPACE_ROLES) expect((PLATFORM_ROLES as readonly string[]).includes(role)).toBe(false);
   });
 });

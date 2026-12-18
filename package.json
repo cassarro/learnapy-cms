@@ -2,7 +2,7 @@
   "name": "learnapy-cms",
   "private": true,
   "version": "0.1.0",
-  "description": "Learnapy Content Studio — headless educational CMS",
+  "description": "Learnapy Content Studio \u2014 headless educational CMS",
   "type": "module",
   "engines": {
     "node": ">=24.12"
@@ -11,6 +11,7 @@
     "packages/domain",
     "packages/content-contracts",
     "packages/server-core",
+    "packages/curriculum-engine",
     "packages/ui",
     "services/content-api",
     "services/content-worker",

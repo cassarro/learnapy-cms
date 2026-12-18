@@ -1,0 +1,16 @@
+{
+  "$comment": "SYNTHETIC test variants. These are deliberately edited copies of official excerpts and are NOT official documents. They exist only to exercise change detection.",
+  "files": {
+    "maths-y7-track-1-v2.txt": {
+      "derivedFrom": "../official/maths-y7-track-1.txt",
+      "edits": [
+        "1: capitalisation changed (expected formatting_only)",
+        "3: 'up to 1000' changed to 'up to 10 000' (expected modified)",
+        "4: removed (expected removed)",
+        "6: renumbered to 7 (expected renumbered)",
+        "11: new outcome added (expected new)",
+        "35: fractions garbled as '1 2' (expected unresolved: low extraction confidence)"
+      ]
+    }
+  }
+}
