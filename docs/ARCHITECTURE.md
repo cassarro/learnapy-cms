@@ -1,6 +1,6 @@
 # Learnapy Content Studio — Architecture
 
-Status: Phase 1. Source of truth for later phases.
+Status: Phase 2 (curriculum intelligence added). Source of truth for later phases. The curriculum engine's own design is in [`CURRICULUM-ENGINE.md`](CURRICULUM-ENGINE.md).
 
 ## 1. Overview
 
@@ -13,7 +13,7 @@ Status: Phase 1. Source of truth for later phases.
                 │ Authorization: Bearer <Firebase ID token>
                 ▼
  ┌───────────────────────────┐      Cloud Tasks (Phase 6)     ┌──────────────────────────┐
- │ services/content-api      │ ─────────────────────────────▶ │ services/content-worker  │
+ │ services/content-api      │ ── Firestore job queue ──────▶ │ services/content-worker  │
  │ Cloud Run, Express, Zod   │                                │ Cloud Run, internal only │
  │ Firebase Admin SDK        │                                │ Firebase Admin SDK       │
  └───────┬──────────┬────────┘                                └──────────┬───────────────┘
@@ -22,12 +22,16 @@ Status: Phase 1. Source of truth for later phases.
    Firestore    Cloud Storage                                       Firestore / Storage
    (CMS data)   (media, published snapshots)
 
- Learnapy Learning App (app.learnapy.com)  ──▶  Content Delivery API /delivery/v1 (Phase 5)
+ Learnapy Learning App backend  ──▶  Delivery API /delivery/v1 on content-api
+   (approved curriculum since Phase 2; published content releases in Phase 5)
+
+ content-worker ──▶ official curriculum sources (HTTPS, allow-listed hosts, only where automated access is permitted)
 ```
 
 - **Browser** holds only the public Firebase web config and the user's ID token. It uses **Firebase Auth only**; it has no direct Firestore or Storage access (rules deny everything for clients).
 - **content-api** is the single entry point for Studio data. It verifies ID tokens, resolves the caller's memberships from Firestore, evaluates permissions, validates input with shared Zod contracts, writes audit events.
-- **content-worker** runs asynchronous/long jobs (AI generation, media processing, publishing snapshots). Phase 1 ships the service skeleton, health/readiness, and a typed task envelope with an empty handler registry.
+- **content-worker** runs asynchronous and long jobs. Since Phase 2 it runs the curriculum pipeline (source sync, extraction, change detection, alignment impact, coverage) from a durable Firestore job queue, with an in-process poller and scheduler tick locally and a Cloud Tasks-compatible `POST /tasks/curriculum.run-job` endpoint for production. AI generation, media processing and publishing arrive in later phases.
+- **packages/curriculum-engine** (Phase 2) holds all curriculum logic. It is server-only and shared by the API, the worker and the seed, so there is no separate curriculum service.
 
 ## 2. Repository layout (npm workspaces)
 
@@ -39,6 +43,7 @@ Status: Phase 1. Source of truth for later phases.
 | `packages/domain` | Pure domain: roles, permissions, policy evaluation, entity schemas. No I/O. |
 | `packages/content-contracts` | Versioned API contracts (Zod schemas + inferred types), error envelope, headers. Shared by web, API, and later the Learning App. |
 | `packages/ui` | Design tokens + accessible UI primitives (shadcn/ui pattern on Radix). |
+| `packages/curriculum-engine` | Server-only curriculum engine: source registry and adapters, SSRF-safe fetch, text extraction, layout-profile interpreter behind an AI provider interface, grounding, change detection, job queue, event outbox, alignment impact and coverage. Registry entries and official excerpt fixtures live beside it. |
 | `packages/server-core` | Server runtime kit shared by both services: env validation, structured logging, correlation IDs, error handling, Firebase Admin init. **Justification:** avoids duplicating security-critical plumbing in two services. |
 | `infrastructure/` | Firebase rules/indexes, per-environment config templates, deployment notes. |
 | `tests/` | Cross-service integration (emulator auth/authz, rules) and Playwright e2e. |
@@ -51,7 +56,7 @@ Workspace packages expose a custom export condition `@learnapy/source` pointing 
 ## 3. Runtime components
 
 ### 3.1 admin-web
-- Routes: `/sign-in`, `/forgot-password`, `/w/:workspaceId/<module>`, `/platform/organisations`.
+- Routes: `/sign-in`, `/forgot-password`, `/w/:workspaceId/<module>` (including `curriculum/:tab?` and `objectives/:objectiveId?`), `/platform/organisations`, and `/platform/curriculum/:tab?` and `/platform/objectives/:objectiveId?` for platform curriculum staff, who may have no workspace membership. The curriculum pages are lazy-loaded route chunks.
 - Auth: Firebase Auth email/password, `browserSessionPersistence` (session ends when the browser session ends). Tokens refreshed by the SDK; every API call sends a fresh ID token.
 - Server state: TanStack Query against `/api/v1/*`. The workspace is part of the URL for deep-linkable, scope-explicit navigation.
 - Config: `VITE_*` variables validated with Zod at startup. Only public values are allowed in `VITE_*` (see `SECURITY-MODEL.md`).
@@ -74,19 +79,22 @@ Middleware order: `helmet` → correlation ID → request logger → CORS allowl
 | `POST /v1/platform/organisations` | token | `platform.manage` |
 | `POST /v1/platform/organisations/:orgId/workspaces` | token | `platform.manage` |
 
+Phase 2 adds the curriculum admin routes (`/v1/curriculum/admin/*`, platform permissions), canonical read routes (`/v1/curriculum/*`), organisation alignment and coverage routes (`/v1/workspaces/:id/...`) and the server-to-server Delivery API (`/delivery/v1/*`). The full list, with permissions, is in `CURRICULUM-ENGINE.md` §11. The upload route alone accepts a raw body up to `CURRICULUM_MAX_DOCUMENT_BYTES`.
+
 All `/v1` routes are also served under `/api/v1` so the Hosting rewrite needs no path rewriting.
 
 Layers: `routes` (HTTP + validation) → `services/authorization` (policy) → `repositories` (Firestore). Repositories are interfaces so policy and route logic are unit-testable without emulators.
 
 ### 3.3 content-worker
 - `GET /healthz`, `GET /readyz`, `POST /tasks/:taskType`.
-- Task envelope contract (`taskId`, `taskType`, `workspaceId`, `requestedBy`, `payload`, `attempt`) validated with Zod. No handlers are registered in Phase 1; unknown task types return `404 TASK_TYPE_NOT_REGISTERED`.
+- Task envelope contract (`taskId`, `taskType`, `workspaceId`, `requestedBy`, `payload`, `attempt`) validated with Zod. Unknown task types return `404 TASK_TYPE_NOT_REGISTERED`. Phase 2 registers `curriculum.run-job`, which runs one job from `curriculumJobs` by ID.
+- Local and dev: `CURRICULUM_JOB_POLL_INTERVAL_MS` and `SCHEDULER_INTERVAL_SECONDS` enable an in-process poller and scheduler tick. Both default to off, so production relies on Cloud Tasks and Cloud Scheduler (not provisioned yet).
 - Production: Cloud Run ingress `internal`, `--no-allow-unauthenticated`, invoked only by Cloud Tasks with an OIDC token for a dedicated service account.
 
 ## 4. Data storage
 
 - **Firestore** (Native mode). Recommended: a **named database** (e.g. `learnapy-cms`) in the shared Firebase project, or a separate GCP project — see §8. Configured via `FIRESTORE_DATABASE_ID`.
-- **Cloud Storage**: media (Phase 3) and published snapshots (Phase 5). Client access denied; signed URLs issued by the API when needed.
+- **Cloud Storage**: official curriculum document snapshots by SHA-256 (`curriculum-snapshots/`, Phase 2), media (Phase 3) and published snapshots (Phase 5). Client access denied; signed URLs issued by the API when needed.
 - Collections and fields: see `DOMAIN-MODEL.md`.
 
 ## 5. Environments
@@ -147,7 +155,7 @@ pressable 3D controls, 14px and 22px radii, a sky focus ring, the dog mascot and
 
 The full reference is in [`DESIGN-SYSTEM.md`](DESIGN-SYSTEM.md). It covers the token table, components, mascot usage and the contrast-driven deviations from the brand.
 
-## 11. Deployment (not performed in Phase 1)
+## 11. Deployment (not performed in Phases 1–2)
 
 - admin-web → Firebase Hosting, with rewrite `/api/**` → Cloud Run `content-api` (same origin, no CORS needed in prod).
 - content-api, content-worker → Cloud Run from Dockerfiles in each service (built from the monorepo root).

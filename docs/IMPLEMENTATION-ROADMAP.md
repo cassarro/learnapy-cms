@@ -12,8 +12,8 @@ Each phase ends with: green CI (lint, typecheck, unit, emulator integration, bui
 - Firestore/Storage deny-by-default rules + tests; emulator seed with synthetic data.
 - Authn/authz tests, Playwright e2e, GitHub Actions CI (no deploy).
 
-## Phase 2 — Curriculum Intelligence Engine
-Replaces the earlier "curriculum modelling (CRUD + CSV import)" plan. Design: `docs/CURRICULUM-ENGINE.md`. Audit: `docs/PHASE2-AUDIT.md`.
+## Phase 2 — Curriculum Intelligence Engine (implemented; awaiting review)
+Replaces the earlier "curriculum modelling (CRUD + CSV import)" plan. Design: `docs/CURRICULUM-ENGINE.md` (status in §14). Audit: `docs/PHASE2-AUDIT.md`. Results: `docs/IMPLEMENTATION-LOG.md`.
 - Universal curriculum model (jurisdiction → framework → subject/stage/level/track → curriculum workspace), canonical and platform-level.
 - Platform curriculum roles (`curriculum_admin`, `curriculum_reviewer`); org roles `organisation_admin`, `viewer`.
 - Source registry, data-configured adapters (`html-index`, `manual-upload`), access and licensing gates.

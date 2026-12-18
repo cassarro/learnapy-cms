@@ -1,9 +1,21 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
+import type { TaskEnvelope } from "@learnapy/content-contracts";
 import { enqueueJob, pollOnce, runJob, type EngineContext } from "@learnapy/curriculum-engine";
 import { AppError, parseInput, type Logger } from "@learnapy/server-core";
 import type { TaskHandler } from "./app.js";
 
 export const RUN_JOB_TASK = "curriculum.run-job";
+
+/**
+ * Envelope for dispatching one curriculum job through Cloud Tasks. Job IDs contain dots,
+ * which task IDs may not, so the task ID is a hash of the job ID (stable, so Cloud Tasks
+ * de-duplicates repeated dispatches of the same job).
+ */
+export function runJobEnvelope(jobId: string, requestedBy = "curriculum-dispatcher"): TaskEnvelope {
+  const taskId = `cj-${createHash("sha256").update(jobId).digest("hex").slice(0, 40)}`;
+  return { taskId, taskType: RUN_JOB_TASK, workspaceId: null, requestedBy, attempt: 1, payload: { jobId } };
+}
 
 /** Cloud Tasks entry point: `{ taskType: "curriculum.run-job", payload: { jobId } }`. */
 export function curriculumTaskHandler(ctx: EngineContext): TaskHandler {

@@ -34,5 +34,7 @@ describe("v1 contracts", () => {
       taskEnvelopeSchema.safeParse({ taskId: "t1", taskType: "ai.generate-draft", workspaceId: "ws1", requestedBy: "u1", payload: {} }).success,
     ).toBe(true);
     expect(taskEnvelopeSchema.safeParse({ taskId: "t1", taskType: "DROP TABLE", workspaceId: "ws1", requestedBy: "u1", payload: {} }).success).toBe(false);
+    expect(taskEnvelopeSchema.safeParse({ taskId: "t1", taskType: "curriculum.run-job", workspaceId: null, requestedBy: "u1", payload: {} }).success).toBe(true);
+    expect(taskEnvelopeSchema.safeParse({ taskId: "t1", taskType: "ai.generate-draft", requestedBy: "u1", payload: {} }).success).toBe(false);
   });
 });

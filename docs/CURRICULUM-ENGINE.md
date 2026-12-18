@@ -245,8 +245,8 @@ curriculum.gov.mt and `malti.skola.edu.mt`, with `access.automated = "not_permit
    - `mock-llm` (tests only). It replays recorded responses keyed by content hash, to exercise schema validation,
      prompt-injection handling and failure paths without a real provider.
 3. **Validation**: Zod schema validation. Invalid output fails the run (`SCHEMA_INVALID`).
-4. **Grounding check**: every `officialWording` must appear in the source text after whitespace and hyphenation
-   normalisation, and so must every `officialCode` and strand code. Items that fail are dropped and counted as
+4. **Grounding check**: at least 90% of the word 4-grams of every `officialWording` must occur in the normalised source
+   text (robust to line breaks, hyphenation and running headers), and every `officialCode` and strand code must occur too. Items that fail are dropped and counted as
    `rejectedUngrounded`. If more than 20% of items fail, the run fails (`UNGROUNDED_OUTPUT`). This is how the engine
    enforces "AI must not invent objectives" for any provider.
 5. **Confidence**: per item, from profile signals (number continuity, mangled-maths markers, wrapped lines). Items under
@@ -303,7 +303,7 @@ approve (API, canonical.review) → job curriculum.apply-change-set
 scheduler tick also runs: curriculum.promote-due-versions (future → current at effectiveFrom)
 ```
 
-Retry and failure behaviour: jobs retry with exponential backoff (`30s × 2^attempt`, max 5 attempts by default) and then
+Retry and failure behaviour: jobs retry with exponential backoff (`30s × 2^(attempt−1)`, max 5 attempts by default) and then
 become `dead`, with a `extraction_failed` review task where relevant. Every write in a handler is idempotent (deterministic
 IDs and transactions), so re-running a job after a crash produces no duplicates. A lease (`leaseUntil`) stops two workers
 running the same job at once. An expired lease makes the job claimable again; this is how failed jobs recover.
@@ -328,16 +328,18 @@ Run per scope, against the current approved revisions:
    - low extraction confidence → `unresolved`;
    - if more than 50% of current objectives would be `removed`, the removals become `unresolved` with the explanation
      "possible extraction failure or wrong document".
-9. **Semantic comparison** (`SemanticComparator`, AI-capable interface) only refines `modified` items, flagging
-   `meaningChanged`. The default comparator is deterministic. AI is never called for unchanged documents.
+9. **Semantic comparison** (planned, not built in Phase 2): an AI-capable `SemanticComparator` would only refine
+   `modified` items, flagging `meaningChanged`. It depends on the AI provider decision (§13). Whatever is chosen, AI is
+   never called for unchanged documents.
 
 Every change carries an `explanation` string, for example "Code 21 kept; wording changed (similarity 0.71): added
 'thousandths'". It also carries `before` and `after` source references (document version, page, section). This feeds the
 side-by-side comparison view.
 
 **Progress policy** for each approved change (spec §13): `formatting_only` and `renumbered` → `retain`; `modified` with
-similarity ≥ 0.85 → `retain`; other `modified` → `retain_and_flag`; `removed` → `archive`; supersession (split, merge,
-replace) → `migrate` with explicit target objective IDs. Reviewers can override the policy when approving.
+similarity ≥ 0.85 → `retain`; other `modified` → `retain_and_flag`; `removed` → `archive`. Reviewers can override the
+policy per change when approving. Supersession (split, merge, replace → `migrate` with explicit target objective IDs) is
+modelled (`supersededBy[]`, the `migrate` policy) but Phase 2 has no detection or review UI for it.
 
 ## 9. Content alignment
 
@@ -379,8 +381,8 @@ Platform curriculum (`requirePlatformPermission`):
 | Method and path | Permission |
 | --- | --- |
 | `GET /v1/curriculum/admin/sources` | `canonical.read` |
-| `POST /v1/curriculum/admin/sources` | `canonical.sources.manage` |
-| `PUT /v1/curriculum/admin/sources/:sourceId` (enable, pause, frequency, limits, access record) | `canonical.sources.manage` |
+| `GET /v1/curriculum/admin/sources/:sourceId` | `canonical.read` |
+| `PUT /v1/curriculum/admin/sources/:sourceId` (enable, pause, frequency, limits; changing the `access` record needs `platform.manage`) | `canonical.sources.manage` |
 | `POST /v1/curriculum/admin/sources/:sourceId/sync` → 202 `{ job, run }` (refused with `SOURCE_ACCESS_NOT_PERMITTED` when blocked) | `canonical.sources.manage` |
 | `POST /v1/curriculum/admin/sources/:sourceId/uploads?url=&title=&curriculumWorkspaceId=&levelId=&trackId=&layoutProfile=&academicYear=` (raw body: PDF, HTML or text, ≤ 15 MB) → 202 | `canonical.sources.manage` |
 | `GET /v1/curriculum/admin/sources/:sourceId/documents` | `canonical.read` |
@@ -392,8 +394,13 @@ Platform curriculum (`requirePlatformPermission`):
 | `POST /v1/curriculum/admin/change-sets/:id/reject` `{ reason }` | `canonical.review` |
 | `POST /v1/curriculum/admin/change-sets/:id/rollback` `{ reason }` | `canonical.review` |
 | `GET /v1/curriculum/admin/review-tasks?status=` | `canonical.read` |
+| `POST /v1/curriculum/admin/review-tasks/:id/dismiss` | `canonical.review` |
 | `GET /v1/curriculum/admin/health` | `canonical.read` |
 | `GET /v1/curriculum/admin/jobs?status=` | `canonical.read` |
+| `POST /v1/curriculum/admin/jobs/:id/retry` (dead or failed jobs) | `canonical.sources.manage` |
+
+Sources are registered from registry files (`packages/curriculum-engine/registry/*.json`) by the seed or an operator
+script, not through the API: the access and licensing records need evidence that only a platform administrator can attest.
 
 Canonical read. Callers pass `?workspaceId=` (workspace permission) unless they hold `canonical.read`:
 
@@ -413,10 +420,15 @@ Organisation workspace (`requireWorkspacePermission`):
 | `GET /v1/workspaces/:ws/coverage?curriculumWorkspaceId=` | `curriculum.read` |
 | `GET /v1/workspaces/:ws/supplementary-objectives`, `POST …` | `objectives.read`, `objectives.manage` |
 | `GET /v1/workspaces/:ws/learning-packages`, `POST …` | `content.read`, `content.create` |
-| `PUT /v1/workspaces/:ws/learning-packages/:id/status` | `review.decide` (approved) / `publishing.publish` (published) / `content.edit` (draft) |
+| `PATCH /v1/workspaces/:ws/learning-packages/:id/status` `{ status }` | `review.decide` (approved) / `publishing.publish` (published) / `content.edit` (draft) |
 | `PUT /v1/workspaces/:ws/learning-packages/:id/alignments` `{ alignments: [{ objectiveId, strength }] }` | `content.edit` |
 | `GET /v1/workspaces/:ws/alignment-reviews?status=` | `content.read` |
 | `POST /v1/workspaces/:ws/alignment-reviews/:taskId/resolve` `{ resolution: "confirm" \| "partial" \| "unmap" }` | `content.edit` |
+
+Approve, rollback, package status and alignment changes enqueue their jobs and then run the short follow-up jobs
+(`curriculum.apply-change-set`, `curriculum.rollback-change-set`, `content.alignment-impact`,
+`curriculum.recompute-coverage`) inline on a best-effort basis, so the reviewer sees the result at once. Anything left over
+is picked up by the worker. The queue stays the source of truth either way.
 
 `GET /v1/me` gains `platformRoles[]` and `platformPermissions[]` (additive). Users with platform roles but no workspace
 membership no longer get `NO_ACCESS`.
@@ -441,9 +453,9 @@ Auth: `Authorization: Bearer <Google OIDC token>` with `aud = DELIVERY_AUDIENCE`
 | --- | --- | --- | --- |
 | `FIREBASE_STORAGE_BUCKET` | api, worker | `<project>.appspot.com` | Snapshot bucket. |
 | `FIREBASE_STORAGE_EMULATOR_HOST` | api, worker | — | Required in local/test. |
-| `CURRICULUM_JOB_POLL_INTERVAL_MS` | worker | `2000` | `0` disables the local poller (production uses Cloud Tasks). |
-| `SCHEDULER_INTERVAL_SECONDS` | worker | `60` | `0` disables the in-process scheduler tick. |
-| `CURRICULUM_AI_PROVIDER` | worker | `layout-rules` | `mock-llm` is only allowed when `APP_ENV=test`. |
+| `CURRICULUM_JOB_POLL_INTERVAL_MS` | worker | `0` (`2000` in `.env.example`) | `0` disables the in-process poller. Production would use Cloud Tasks calling `POST /tasks/curriculum.run-job`. |
+| `SCHEDULER_INTERVAL_SECONDS` | worker | `0` (`60` in `.env.example`) | `0` disables the in-process scheduler tick. Production would use Cloud Scheduler. |
+| `CURRICULUM_AI_PROVIDER` | worker | `layout-rules` | The only accepted value. `mock-llm` is injected by tests in code and cannot be selected by configuration. |
 | `CURRICULUM_MAX_DOCUMENT_BYTES` | api, worker | `15728640` | |
 | `CURRICULUM_FETCH_ALLOW_PRIVATE_HOSTS` | worker | `false` | Test-only (local fixture server). Rejected outside `local`/`test`. |
 | `CURRICULUM_DAILY_EXTRACTION_BUDGET` | worker | `200` | Extraction runs per day; beyond it, jobs are deferred. |
@@ -465,4 +477,89 @@ Auth: `Authorization: Bearer <Google OIDC token>` with `aud = DELIVERY_AUDIENCE`
 
 ## 14. Implementation status
 
-Updated at the end of Phase 2. See `IMPLEMENTATION-LOG.md` for test evidence.
+Updated at the end of Phase 2. Test evidence is in `IMPLEMENTATION-LOG.md`. "Built" means implemented and covered by
+the tests named; anything else is listed as partial or not built.
+
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Universal model, taxonomy as data (§2–3) | Built. Malta (`mt-lof`) and a synthetic framework (`demo-fw`) are both pure registry data. | Seed, integration tests |
+| Source registry, access and licensing gates (§3.2, §5) | Built. Registration is by registry file; the API edits configuration and access records. | `official source access` integration tests |
+| `html-index` adapter, SSRF-safe fetch, ETag and hash monitoring (§5, §7) | Built and tested against a loopback fixture publisher. **Never run against curriculum.gov.mt** (automated access not permitted). | `safe-fetch`, `html-index` unit tests; `repeated sync`, `source outages` integration tests |
+| Manual upload (§5) | Built. This is how every Malta document is imported. | Integration tests, seed |
+| Text extraction: PDF, HTML, plain text (§6.1) | Built. XLSX and other formats are recorded as unsupported. Scanned PDFs fail with `OCR_REQUIRED` (OCR not built). | `pipeline` unit tests |
+| Interpreter abstraction, `layout-rules`, `mock-llm` (§6.1) | Built. No real AI provider. | `pipeline` unit tests, flaky-provider integration test |
+| Schema validation and grounding (§6.1) | Built. | `pipeline` unit tests |
+| Layout profiles (§6.2) | Built: three profiles covering Mathematics, Maltese and Science. | `profiles` unit tests against official excerpts |
+| Change detection (§8 steps 1–8) | Built, deterministic. | `compare` unit tests; `same URL, changed content` integration tests |
+| Semantic comparison (§8 step 9) | Not built (depends on the AI provider decision). | — |
+| Review, approval with effective dates, rejection, rollback (§7) | Built. Future-dated versions are promoted by the scheduler tick. | Integration tests; e2e `curriculum.spec.ts` |
+| Supersession (split, merge, replace) | Modelled only; no detection or UI. | — |
+| Jobs: idempotency, leases, backoff, dead jobs, admin retry (§3.7, §7) | Built. | `failed job recovery` integration tests |
+| Event outbox, all 15 event types (§3.7) | Built. Events are recorded and dispatched in-process; there is no external relay (Pub/Sub). | Integration tests read outbox side effects |
+| Content alignment and impact analysis (§9) | Built for learning packages. Package bodies arrive in Phase 3, so packages are metadata only. | Integration tests |
+| Coverage engine (§10) | Built. | `compute` unit tests, integration tests, e2e |
+| Studio API (§11.1) | Built. | `curriculum.test.ts`, app unit tests |
+| Delivery API (§11.2) | Built for curriculum. OIDC verification is implemented but only the dev token path is exercised locally. | Integration tests |
+| Admin UI: Curriculum module (overview, explorer, versions, changes with side-by-side review, sources, sync history, source health) and Objective catalogue (filters, detail, revision comparison, alignments) | Built, platform and workspace views. | e2e `curriculum.spec.ts`, axe checks in `a11y.spec.ts` |
+| Usage accounting and daily extraction budget (§12) | Built. Cost is always 0 with `layout-rules`. | Health endpoint, unit tests |
+| Cloud Tasks and Cloud Scheduler dispatch | Endpoint built (`POST /tasks/curriculum.run-job`); queues and schedules not provisioned. | Worker unit tests |
+
+### 14.1 Malta validation data
+
+All official text comes from official Malta PDFs, retrieved manually from Internet Archive copies (the live site
+blocks automated access; see `PHASE2-AUDIT.md`). Nothing is invented.
+
+- **Committed fixtures** (`packages/curriculum-engine/fixtures/official/`): short verbatim excerpts of four documents
+  (Mathematics Year 7 Tracks 1 and 2, Maltese Rotta 1, Science Year 7 Unit 7.1), with URL, archive source, SHA-256 and pages
+  in `provenance.json`. They feed the seed, the unit tests and the e2e suite.
+- **Synthetic fixtures** (`fixtures/synthetic/`): a clearly labelled "version 2" of a Track 1 excerpt used to exercise
+  change detection, plus the `demo-fw` synthetic framework. They are never presented as official.
+- **Full documents (local only):** with the nine official Year 7 PDFs in `.local/official-documents/` (git-ignored, see
+  `registry/mt-documents.json` for names and URLs), `npm run seed -- --reset --local-documents` imports them through the real
+  pipeline. Results on 18 Dec 2026:
+
+  | Curriculum | Programme | Objectives extracted | Held for review |
+  | --- | --- | --- | --- |
+  | Mathematics Year 7 | Core Curriculum Programme | 70 | 1 unresolved |
+  | Mathematics Year 7 | Track 1 | 77 | 2 unresolved |
+  | Mathematics Year 7 | Track 2 | 110 | 5 unresolved |
+  | Mathematics Year 7 | Track 3 | 111 | 3 unresolved |
+  | Maltese Year 7 | Rotta 1, 2, 3 | 36 each | — |
+  | Science Year 7 | Main syllabus / Core Curriculum Programme | 141 / 56 | — |
+
+  The Mathematics unresolved items are outcomes containing stacked fractions, which PDF text extraction flattens (for
+  example "1 6" for ⅙), so their confidence is 0.55. The review gate holds those change sets until a reviewer accepts or
+  rejects each item. Counts were not reconciled line by line against the PDFs; spot checks were made while building the
+  profiles. Year 8 documents were not imported.
+
+`npm run curriculum:import-local` uploads the local PDFs into an already running stack, which is how a new official
+version would be reviewed.
+
+### 14.2 §15 validation scenarios
+
+| Scenario | Test |
+| --- | --- |
+| Initial import | `initial import › discovers, snapshots, extracts and proposes…`, e2e staff review |
+| Repeated sync, no changes | `repeated sync` (ETag and hash fallback) |
+| Same URL, changed content | `same URL, changed content › detects new, modified, renumbered, removed and unresolved…` |
+| Duplicate documents | `initial import › never extracts a byte-identical duplicate…` |
+| New, modified, renumbered objectives | `same URL, changed content`, `compare` unit tests |
+| Formatting-only | `formatting-only change › is applied automatically…` |
+| Removed or unavailable source | `source outages` (404 document, unreachable index), removal in `same URL, changed content` |
+| Failed OCR or AI extraction | `pipeline` unit tests (`OCR_REQUIRED`, schema-invalid, ungrounded, provider failure); `initial import › records a failed extraction…`; `failed job recovery` |
+| Unresolved subject or track | `initial import › opens a classification review task…`; unresolved items blocking approval |
+| Revision approval | `lets the reviewer approve…`, `applies the approved changes…`, e2e |
+| Affected content identification | `applies the approved changes… flags affected content` (alignment statuses, review tasks, coverage) |
+| Preservation of historical learner references | `keeps historical revision IDs resolvable…` (Delivery API) and the delivery change feed |
+| Unauthorised admin access | `does not let curriculum readers or workspace roles approve`, `authorisation and isolation`, `only lets platform administrators record…` |
+| Cross-organisation isolation | `keeps organisation content, alignments and reviews inside their organisation` |
+| Rollback | `rolls back to the previous version…` |
+| Failed job recovery | `retries a provider failure…`, `reclaims a job whose worker crashed…`, `stops permanent failures… lets an admin retry` |
+
+### 14.3 Running the curriculum tests
+
+- Unit: `npm test` (engine tests are in `packages/curriculum-engine`).
+- Integration: `npm run test:integration` starts its own emulators, so stop `npm run dev` first. To run it beside a
+  running dev stack, use a copy of `firebase.json` with different emulator ports and pass it with
+  `firebase emulators:exec --config <file>`; the tests read the emulator hosts from the environment.
+- e2e: `npm run test:e2e`. Its global setup resets and reseeds the emulators it runs against.

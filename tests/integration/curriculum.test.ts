@@ -9,6 +9,8 @@ import { C, drainJobs, enqueueJob, ingestUpload, loadRegistry, openReviewTask, t
 import { createLogger } from "@learnapy/server-core";
 import { seedApp, seedEmulators } from "../../scripts/seed/seed.js";
 import { engineContext, seedCurriculum } from "../../scripts/seed/curriculum.js";
+import { createWorkerApp } from "../../services/content-worker/src/app.js";
+import { curriculumTaskHandler, RUN_JOB_TASK, runJobEnvelope } from "../../services/content-worker/src/curriculum.js";
 import { PROJECT_ID, signIn } from "../support/emulator.js";
 
 /**
@@ -204,6 +206,15 @@ describe("official source access", () => {
       .send(V1);
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe("VALIDATION_FAILED");
+
+    const badPattern = await request(app)
+      .post("/v1/curriculum/admin/sources/mt-curriculum-gov-mt/uploads")
+      .query({ url: "https://curriculum.gov.mt/syllabus.pdf", title: "Bad filter", curriculumWorkspaceId: "mt-lof--science--years-7-8", levelId: "mt-lof--year-7", layoutProfile: "unit-numbered-outcomes", excludeUnitPattern: "CCP(" })
+      .set(as("curriculum"))
+      .set("content-type", "text/plain")
+      .send(V1);
+    expect(badPattern.status).toBe(400);
+    expect(badPattern.body.error.details[0].path).toContain("excludeUnitPattern");
   });
 
   it("only lets platform administrators record that automated access is permitted", async () => {
@@ -406,6 +417,24 @@ describe("same URL, changed content", () => {
     expect(res.status).toBe(200);
     const set = res.body.changeSets.find((s: { changeSetId: string }) => s.changeSetId === changeSetId);
     expect(set.changes.map((c: { type: string }) => c.type).sort()).toEqual(expect.arrayContaining(["modified", "new", "removed", "renumbered"]));
+    const modified = set.changes.find((c: { objectiveId: string; type: string }) => c.objectiveId === ids["3"] && c.type === "modified");
+    expect(modified.fromRevisionId).toBe(`${ids["3"]}--r1`);
+    expect(["retain", "retain_and_flag"]).toContain(modified.progressPolicy);
+  });
+
+  it("keeps historical revision IDs resolvable so learner progress against them is preserved", async () => {
+    const res = await request(app).get(`/delivery/v1/objectives/${ids["3"]}`).set("authorization", `Bearer ${DELIVERY_TOKEN}`);
+    expect(res.status).toBe(200);
+    expect(res.body.objective.objectiveId).toBe(ids["3"]);
+    expect(res.body.objective.revisionId).toBe(`${ids["3"]}--r2`);
+    expect(res.body.revisions.map((r: { revisionId: string; status: string }) => [r.revisionId, r.status])).toEqual([
+      [`${ids["3"]}--r1`, "superseded"],
+      [`${ids["3"]}--r2`, "current"],
+    ]);
+    const removed = await request(app).get(`/delivery/v1/objectives/${ids["4"]}`).set("authorization", `Bearer ${DELIVERY_TOKEN}`);
+    expect(removed.status).toBe(200);
+    expect(removed.body.objective.status).toBe("withdrawn");
+    expect(removed.body.revisions.length).toBeGreaterThan(0);
   });
 
   it("rolls back to the previous version without deleting the rolled-back revision", async () => {
@@ -569,5 +598,68 @@ describe("authorisation and isolation", () => {
     const ok = await request(app).get("/delivery/v1/curricula").set("authorization", `Bearer ${DELIVERY_TOKEN}`);
     expect(ok.status).toBe(200);
     expect(ok.body.curricula.map((c: { id: string }) => c.id)).toContain("mt-lof--mathematics--years-7-8");
+  });
+});
+
+describe("scheduling, budgets and worker dispatch", () => {
+  const level4Active = async () =>
+    (await ctx.db.collection(C.objectives).where("curriculumWorkspaceId", "==", CW).where("levelId", "==", "it-fw--level-4").where("status", "==", "active").get()).size;
+
+  it("holds a future-dated approval until its effective date, then the scheduler tick promotes it", async () => {
+    const [set] = await changeSetsFor("it-fw--level-4");
+    expect(set).toMatchObject({ status: "pending_review" });
+    const effectiveFrom = new Date(Date.now() + 2 * 86_400_000).toISOString();
+    const res = await post("curriculum-reviewer", `/curriculum/admin/change-sets/${set!.id}/approve`, { effectiveFrom, reason: "Applies from next term" });
+    expect(res.status).toBe(202);
+    await drainJobs(ctx);
+    const version = async () => (await ctx.db.collection(C.versions).doc(String(set!["candidateVersionId"])).get()).data()!;
+    expect(await version()).toMatchObject({ status: "future", effectiveFrom });
+    expect(await level4Active()).toBe(0);
+
+    clockOffsetMs += 3 * 86_400_000;
+    await enqueueJob(ctx, "curriculum.scheduler-tick", "it-promote", {});
+    await drainJobs(ctx);
+    expect((await version())["status"]).toBe("current");
+    expect(await level4Active()).toBe(13);
+  });
+
+  it("defers extraction once the daily budget is spent, without using up attempts", async () => {
+    const budgetCtx: EngineContext = { ...ctx, dailyExtractionBudget: 0 };
+    const out = await ingestUpload(budgetCtx, {
+      sourceId: SOURCE,
+      url: `${origin}/docs/uploaded-budget.txt`,
+      title: "Uploaded over budget",
+      bytes: new TextEncoder().encode(V1.replace(BANNER, `${BANNER} (budget)`)),
+      contentType: "text/plain",
+      classification: { curriculumWorkspaceId: CW, levelId: "it-fw--level-3", trackId: TRACK_1, academicYear: null, language: "en", layoutProfile: "numbered-outcomes-by-strand", layoutOptions: {} },
+      uploadedBy: "seed-curriculum-admin",
+      requestId: "it-budget-upload",
+    });
+    await drainJobs(budgetCtx);
+    const job = (await ctx.db.collection(C.jobs).doc(`curriculum.extract-document--${out.versionId}`).get()).data()!;
+    expect(job).toMatchObject({ status: "queued", attempts: 0 });
+    expect(job["lastError"]).toMatch(/budget/i);
+    expect(String(job["runAfter"]) > ctx.now().toISOString()).toBe(true);
+    expect(await changeSetsFor("it-fw--level-3")).toHaveLength(0);
+  });
+
+  it("runs a queued job when Cloud Tasks calls the worker's task endpoint", async () => {
+    const worker = createWorkerApp({
+      projectId: PROJECT_ID,
+      version: "test",
+      logger: createLogger({ service: "content-worker", version: "test", level: "silent" }),
+      handlers: new Map([[RUN_JOB_TASK, curriculumTaskHandler(ctx)]]),
+      readinessChecks: {},
+    });
+    const envelope = (jobId: string) => runJobEnvelope(jobId);
+
+    const ok = await enqueueJob(ctx, "curriculum.recompute-coverage", "it-cloud-tasks", { workspaceId: "ws-primary-maths", curriculumWorkspaceId: CW });
+    expect((await request(worker).post(`/tasks/${RUN_JOB_TASK}`).send(envelope(ok))).status).toBe(204);
+    expect((await ctx.db.collection(C.jobs).doc(ok).get()).data()).toMatchObject({ status: "succeeded", attempts: 1 });
+
+    // A permanent failure is final, so Cloud Tasks is told not to retry; the job is dead with its error recorded.
+    const bad = await enqueueJob(ctx, "curriculum.extract-document", "it-cloud-tasks-missing", { versionId: "does-not-exist" });
+    expect((await request(worker).post(`/tasks/${RUN_JOB_TASK}`).send(envelope(bad))).status).toBe(204);
+    expect((await ctx.db.collection(C.jobs).doc(bad).get()).data()!["status"]).toBe("dead");
   });
 });

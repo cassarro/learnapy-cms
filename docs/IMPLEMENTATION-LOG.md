@@ -4,6 +4,113 @@ Chronological record of what was built, the decisions taken, verification result
 
 ---
 
+## Phase 2 — Curriculum Intelligence Engine (18 Dec 2026)
+
+Branch: `cursor/phase2-curriculum-intelligence-11ed`, stacked on the Phase 1 branch. The design is in
+[`CURRICULUM-ENGINE.md`](CURRICULUM-ENGINE.md) (§14 has the feature-by-feature status and the §15 scenario-to-test map), and
+the audit is in [`PHASE2-AUDIT.md`](PHASE2-AUDIT.md).
+
+### Delivered
+
+- **`packages/curriculum-engine`** (server-only, shared by API, worker and seed):
+  - universal curriculum model as data, and a source registry with access and licensing gates;
+  - the `html-index` and `manual-upload` adapters, and an SSRF-safe fetch with ETag and hash monitoring;
+  - PDF, HTML and text extraction, and three layout profiles behind a `StructuredInterpreter` abstraction (`layout-rules`; `mock-llm` for tests);
+  - Zod validation and a grounding check, so no invented objectives get through;
+  - stable objective IDs with immutable revisions, and deterministic change detection;
+  - change sets with review, approval with effective dates, rejection and rollback;
+  - alignment impact analysis and a coverage engine;
+  - a durable Firestore job queue (leases, backoff, dead jobs), an event outbox with the 15 event types, usage accounting and a daily extraction budget.
+- **Roles:**
+  - platform `curriculum_admin` and `curriculum_reviewer` (in `platformRoles`);
+  - workspace `organisation_admin` and `viewer` (read-only).
+- **content-api:**
+  - curriculum admin, canonical read and organisation alignment and coverage routes;
+  - the server-to-server Delivery API (`/delivery/v1`) with OIDC verification and a local-only dev token;
+  - `/v1/me` now returns platform roles.
+- **content-worker:** an in-process job poller and scheduler tick, and the Cloud Tasks-compatible `curriculum.run-job` task.
+  The task envelope's `workspaceId` is now nullable (additive) for platform-level tasks.
+- **admin-web:**
+  - **Curriculum** module: overview, explorer, versions, changes with side-by-side review and per-item decisions, sources with upload, sync history and source health;
+  - **Objective catalogue**: filters, objective detail, revision comparison, this workspace's alignments;
+  - platform routes for curriculum staff with no workspace, and a workspace coverage view.
+
+  The curriculum pages are lazy-loaded.
+- **Seed:**
+  - Malta taxonomy and the registry entry. Automated access is marked `not_permitted`, so Malta is manual upload only.
+  - Official verbatim excerpts imported through the real pipeline.
+  - A synthetic framework with a pending change review.
+  - Synthetic learning packages.
+  - Curriculum staff users: `curriculum@learnapy.test` (Curriculum Admin), `curriculum-reviewer@learnapy.test`, `orgadmin@learnapy.test` and `viewer@learnapy.test`.
+  - `--local-documents` imports the full official PDFs from the git-ignored `.local/official-documents/`.
+- **Infrastructure:**
+  - composite indexes for the new queries;
+  - rules tests covering the curriculum collections and `curriculum-snapshots/`;
+  - both Dockerfiles build and ship the engine package.
+
+### Verification results
+
+Run on 18 Dec 2026, between about 10:25 and 10:35 CET (Node 24.24.0):
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Lint | `npm run lint` | Pass |
+| Typecheck | `npm run typecheck` | Pass |
+| Unit tests | `npm test` | 121 passed: domain 27, contracts 6, server-core 11, curriculum-engine 39, ui 4, content-api 13, content-worker 5, admin-web 16 |
+| Integration (emulators) | `npm run test:integration` (run against a second emulator set on other ports, beside the dev stack) | 129 passed in 3 files, including 38 curriculum scenario tests |
+| Build | `npm run build` | Pass. Main chunk 791 kB (239 kB gzip; Vite still warns above 500 kB); curriculum chunks 48 kB, 21 kB and 8 kB |
+| End-to-end (Playwright + axe) | `playwright test` against the running dev stack | 16 passed, including axe checks on every curriculum tab, the change review, the upload dialog, the catalogue, objective detail, coverage and the selection dialog |
+
+Manual checks on the local stack with the nine official Year 7 PDFs imported (`seed --reset --local-documents`):
+
+- **Mathematics:** 368 objectives (Core Curriculum Programme 70, Tracks 1–3: 77, 110, 111), with 11 low-confidence items held for review.
+- **Maltese:** 108 objectives (36 per Rotta).
+- **Science:** 197 objectives (141, plus 56 in the Core Curriculum Programme).
+- **Malta sync:** "Sync now" on the Malta source returns `409 SOURCE_ACCESS_NOT_PERMITTED` and records a blocked run.
+
+Screenshots and walkthrough videos were captured from this state.
+
+Not verified locally: container images (no Docker in the VM; the CI job builds them), OIDC verification against real
+Google tokens, and Cloud Tasks or Cloud Scheduler (not provisioned).
+
+### Decisions
+
+- Canonical curricula are platform data, maintained once by platform curriculum staff and read by organisations.
+- curriculum.gov.mt forbids automated access in its terms, and its live site returns a Cloudflare 403 from this
+  environment. **No automated retrieval was attempted.** The documents were read from Internet Archive copies, and Malta is
+  handled by manual upload.
+- No real AI provider is used. The deterministic `layout-rules` interpreter sits behind the provider interface, and
+  grounding plus review make any future provider safe to plug in.
+- The job queue lives in Firestore. Cloud Tasks would only be a dispatcher, so everything runs on the emulators at no cost.
+- Material changes never auto-apply. Only `unchanged` and `formatting_only` changes are reconciled automatically, and those
+  revisions are flagged as not human-verified.
+
+### Known limitations
+
+- **Stacked fractions:** PDF text extraction flattens them in the Mathematics syllabi (for example "1 6"). Those 11 items
+  are held as unresolved, and a reviewer must accept or reject each one. Scanned PDFs fail with `OCR_REQUIRED`, because no
+  OCR is built.
+- **Not built:** semantic comparison, supersession detection (split or merge) and cross-framework mapping.
+- **Partial or untested features:**
+  - Learning packages are metadata only (bodies arrive in Phase 3).
+  - Delivery OIDC is untested against real tokens.
+  - Year 8 documents and the XLSX Broad Learning Outcomes are not imported.
+- **Unverified counts:** extracted counts were not reconciled line by line against the PDFs.
+- **Delivery feed paging:** the delivery change feed pages 50 change sets at a time by `appliedAt`.
+- **Bundle size:** the main bundle is still a single 791 kB chunk (Phase 1 dependencies).
+
+### Outstanding decisions
+
+See `CURRICULUM-ENGINE.md` §13:
+- Ministry permission for automated access, or an official feed;
+- the reuse licence for official text;
+- the AI provider;
+- OCR;
+- Cloud Tasks and Scheduler provisioning;
+- per-organisation entitlements to canonical curricula.
+
+---
+
 ## Phase 1 follow-up: Learnapy brand restyle (18 Dec 2026)
 
 This replaces the temporary teal and indigo design tokens with the real Learnapy 2.0 brand from the learning app (`learnapy-ai`). The

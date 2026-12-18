@@ -32,6 +32,19 @@ const sourceUpdateSchema = z
   })
   .strict();
 
+const unitPattern = z
+  .string()
+  .max(200)
+  .refine((v) => {
+    try {
+      new RegExp(v, "i");
+      return true;
+    } catch {
+      return false;
+    }
+  }, "Must be a valid regular expression")
+  .optional();
+
 const uploadQuerySchema = z
   .object({
     url: z.url().max(2000),
@@ -42,8 +55,8 @@ const uploadQuerySchema = z
     layoutProfile: layoutProfileSchema,
     academicYear: z.string().max(20).optional(),
     language: z.string().max(20).default("en"),
-    excludeUnitPattern: z.string().max(200).optional(),
-    includeUnitPattern: z.string().max(200).optional(),
+    excludeUnitPattern: unitPattern,
+    includeUnitPattern: unitPattern,
   })
   .strict();
 
