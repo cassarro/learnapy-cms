@@ -146,8 +146,11 @@ export function OverviewPage() {
           </CardHeader>
           <CardContent>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Curriculum modelling and learning objectives arrive in Phase 2, followed by content authoring in Phase 3. There is no content in
-              this workspace yet.
+              Official curricula and learning objectives are available in the{" "}
+              <Link to={`/w/${workspace.id}/curriculum`} className="rounded-sm font-bold text-link hover:underline">
+                Curriculum
+              </Link>{" "}
+              module. Content authoring arrives in Phase 3; there is no authored content in this workspace yet.
             </p>
           </CardContent>
         </Card>

@@ -19,6 +19,11 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input className={cn(fieldBase, "min-h-12 py-2", className)} {...props} />;
 }
 
+/** Native select styled like Input; keeps platform accessibility and mobile pickers. */
+export function Select({ className, ...props }: React.ComponentProps<"select">) {
+  return <select className={cn(fieldBase, "min-h-12 cursor-pointer py-2 pr-9", className)} {...props} />;
+}
+
 export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return <textarea className={cn(fieldBase, "min-h-24 resize-y py-3", className)} {...props} />;
 }

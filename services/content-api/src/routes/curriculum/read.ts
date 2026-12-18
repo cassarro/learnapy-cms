@@ -76,6 +76,16 @@ export function curriculumReadRouter(deps: AppDeps): Router {
           };
         }),
       );
+      // Real jurisdictions (with a country code) first, then subject order, so synthetic demo data never leads.
+      const rank = (cw: CurriculumWorkspace) => {
+        const j = tax.jurisdictions.findIndex((x) => x.id === cw.jurisdictionId);
+        const real = (tax.jurisdictions[j] as { countryCode?: string | null } | undefined)?.countryCode ? 0 : 1;
+        return [real, j, tax.subjects.findIndex((x) => x.id === cw.subjectId)] as const;
+      };
+      curricula.sort((a, b) => {
+        const [ra, rb] = [rank(a), rank(b)];
+        return ra[0] - rb[0] || ra[1] - rb[1] || ra[2] - rb[2] || a.name.localeCompare(b.name);
+      });
       res.json({ ...tax, curricula, staff: access.staff });
     }),
   );

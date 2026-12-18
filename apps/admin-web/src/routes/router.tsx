@@ -3,6 +3,8 @@ import { STUDIO_MODULES } from "@learnapy/domain";
 import type { RouteHandle } from "../layout/app-shell";
 import { ForgotPasswordPage } from "../pages/forgot-password-page";
 import { NotFoundPage } from "../pages/not-found-page";
+import { CurriculumPage } from "../pages/curriculum/curriculum-page";
+import { ObjectivesPage } from "../pages/curriculum/objectives-page";
 import { OverviewPage } from "../pages/overview-page";
 import { PlannedModulePage } from "../pages/planned-module-page";
 import { OrganisationsPage } from "../pages/platform/organisations-page";
@@ -11,7 +13,7 @@ import { GeneralSettingsPage } from "../pages/settings/general-page";
 import { MembersPage } from "../pages/settings/members-page";
 import { SettingsLayout } from "../pages/settings/settings-layout";
 import { SignInPage } from "../pages/sign-in-page";
-import { HomeRedirect, PlatformRoute, RequireAuth, SessionGate, WorkspaceRoute } from "./guards";
+import { HomeRedirect, PlatformAdminOnly, PlatformRoute, RequireAuth, SessionGate, WorkspaceRoute } from "./guards";
 
 const crumb = (fn: RouteHandle["crumb"]): RouteHandle => ({ crumb: fn });
 
@@ -41,6 +43,8 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
               { path: "overview", element: <OverviewPage />, handle: crumb(() => ({ label: "Overview" })) },
+              { path: "curriculum/:tab?", element: <CurriculumPage />, handle: crumb(() => ({ label: "Curriculum" })) },
+              { path: "objectives/:objectiveId?", element: <ObjectivesPage />, handle: crumb(() => ({ label: "Learning Objectives" })) },
               ...plannedRoutes,
               {
                 path: "settings",
@@ -59,8 +63,18 @@ export const routes: RouteObject[] = [
             element: <PlatformRoute />,
             handle: crumb(() => ({ label: "Platform" })),
             children: [
-              { index: true, element: <Navigate to="organisations" replace /> },
-              { path: "organisations", element: <OrganisationsPage />, handle: crumb(() => ({ label: "Organisations" })) },
+              { index: true, element: <HomeRedirect /> },
+              {
+                path: "organisations",
+                element: (
+                  <PlatformAdminOnly>
+                    <OrganisationsPage />
+                  </PlatformAdminOnly>
+                ),
+                handle: crumb(() => ({ label: "Organisations" })),
+              },
+              { path: "curriculum/:tab?", element: <CurriculumPage />, handle: crumb(() => ({ label: "Curriculum" })) },
+              { path: "objectives/:objectiveId?", element: <ObjectivesPage />, handle: crumb(() => ({ label: "Learning Objectives" })) },
             ],
           },
         ],

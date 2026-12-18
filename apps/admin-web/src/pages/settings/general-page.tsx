@@ -12,7 +12,7 @@ export function GeneralSettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Workspace details</CardTitle>
-          <CardDescription>Editing workspace settings arrives in Phase 2.</CardDescription>
+          <CardDescription>Workspace details are read-only for now; contact a platform administrator to change them.</CardDescription>
         </CardHeader>
         <CardContent>
           <dl className="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 text-sm [&_dd]:font-semibold">
