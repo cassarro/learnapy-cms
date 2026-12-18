@@ -21,7 +21,7 @@ describe("numbered-outcomes-by-strand (Malta Mathematics)", () => {
       "I can compare and order whole numbers up to 1000 and include symbols such as <, > or =.",
     );
     expect(r.objectives.every((o) => !o.officialWording.includes("Page 1 of 7"))).toBe(true);
-    expect(r.objectives.find((o) => o.officialCode === "41")!.topic).toBe("Assistive technology, mathematical resources and activities.");
+    expect(r.objectives.find((o) => o.officialCode === "41")!.topic).toBe("Assistive technology, mathematical resources and activities");
   });
 
   it("flags garbled fractions with low confidence instead of guessing", async () => {
