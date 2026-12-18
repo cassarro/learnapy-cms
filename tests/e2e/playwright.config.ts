@@ -6,6 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
  * Playwright starts the content API and the admin web dev server itself.
  */
 const root = new URL("../..", import.meta.url).pathname;
+const webUrl = `http://localhost:${process.env.ADMIN_WEB_PORT || "5173"}`;
 
 export default defineConfig({
   testDir: ".",
@@ -16,7 +17,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never", outputFolder: "../../playwright-report" }]] : "list",
   globalSetup: "./global-setup.ts",
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: webUrl,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
@@ -28,12 +29,12 @@ export default defineConfig({
       url: "http://127.0.0.1:8081/healthz",
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
-      env: { LOG_LEVEL: "warn" },
+      env: { LOG_LEVEL: "warn", CORS_ORIGINS: webUrl },
     },
     {
       command: "npx vite --mode emulator",
       cwd: `${root}apps/admin-web`,
-      url: "http://127.0.0.1:5173",
+      url: webUrl,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },

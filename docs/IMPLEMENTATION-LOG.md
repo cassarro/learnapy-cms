@@ -4,6 +4,19 @@ Chronological record of what was built, the decisions taken, verification result
 
 ---
 
+## Phase 1 follow-up — admin web dev port (18 Dec 2026)
+
+- The Vite dev server port is configurable with `ADMIN_WEB_PORT` (default 5173, validated) and binds `localhost` instead of `127.0.0.1`. On Node 24, `localhost` resolves to `[::1]` first, so another dev server already on `[::1]:5173` now makes Vite fail with "Port 5173 is already in use". Previously Vite started on `127.0.0.1` while the browser's `localhost` silently reached the other app.
+- `npm run dev:api` (and so `npm run dev`) sets the API's `CORS_ORIGINS` to `http://localhost:$ADMIN_WEB_PORT` unless `CORS_ORIGINS` is already exported. Playwright uses the same port for its base URL and for the API it starts.
+- Verified:
+  - Clash: a dummy server on `[::1]:5173` made `npm run dev:web` exit 1 with "Port 5173 is already in use".
+  - `ADMIN_WEB_PORT=abc` is rejected.
+  - `ADMIN_WEB_PORT=5180 npm run dev`: the web app serves on `localhost:5180`, and the API allows that origin and refuses `localhost:5173`.
+  - lint, typecheck, unit tests (70), build and integration tests (63) pass.
+  - e2e passes 9/9 on the default port and 9/9 with `ADMIN_WEB_PORT=5180`.
+
+---
+
 ## Phase 1 — Foundation (December 2026)
 
 Branch: `cursor/phase1-content-studio-foundation-11ed`

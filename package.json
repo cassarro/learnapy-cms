@@ -18,7 +18,7 @@
   ],
   "scripts": {
     "dev": "concurrently --kill-others-on-fail -n emulators,seed,api,worker,web -c magenta,yellow,cyan,blue,green \"npm:emulators\" \"npm:seed:wait\" \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
-    "dev:api": "npm run dev -w @learnapy/content-api",
+    "dev:api": "CORS_ORIGINS=\"${CORS_ORIGINS:-http://localhost:${ADMIN_WEB_PORT:-5173}}\" npm run dev -w @learnapy/content-api",
     "dev:worker": "npm run dev -w @learnapy/content-worker",
     "dev:web": "npm run dev -w @learnapy/admin-web",
     "emulators": "firebase emulators:start --project demo-learnapy-cms --only auth,firestore,storage",

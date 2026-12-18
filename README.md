@@ -32,7 +32,7 @@ npm run dev
 
 | Process | URL |
 | --- | --- |
-| Admin web (Vite) | http://127.0.0.1:5173 |
+| Admin web (Vite) | http://localhost:5173 (port: `ADMIN_WEB_PORT`) |
 | Content API | http://127.0.0.1:8081 (`/healthz`, `/readyz`, `/v1/*`; also proxied at `/api` by Vite) |
 | Content worker | http://127.0.0.1:8082 (`/healthz`, `/readyz`) |
 | Firebase Emulator UI | http://127.0.0.1:4000 |
@@ -116,5 +116,11 @@ rules deny all client access. Full details: [`docs/SECURITY-MODEL.md`](docs/SECU
 ## Troubleshooting
 
 - **`firebase-tools no longer supports Java version before 25`** — install JDK 25+ and make it the default `java`.
-- **Port already in use** — stop other emulator/dev processes; ports are fixed in `firebase.json`, `vite.config.ts` and `services/*/.env.example`.
+- **Port already in use** — stop other emulator/dev processes; emulator ports are fixed in `firebase.json`, service ports in `services/*/.env.example`.
+- **Admin web port clash / `localhost:5173` opens a different app** — the Vite dev server binds `localhost`
+  (usually `[::1]` first on Node 24) with a strict port, so if another dev server already holds that address,
+  `npm run dev:web` fails with `EADDRINUSE` instead of starting on `127.0.0.1` while the browser silently
+  reaches the other app. Stop the other server, or pick another port for the whole stack:
+  `ADMIN_WEB_PORT=5180 npm run dev`. The dev script derives the API's `CORS_ORIGINS`
+  (`http://localhost:$ADMIN_WEB_PORT`) from the same variable, and `npm run test:e2e` honours it too.
 - **"No access yet" after sign-in** — the account has no membership; sign in as `admin@learnapy.test` and add it under Settings → Members.
