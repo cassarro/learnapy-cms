@@ -98,19 +98,20 @@ export function curriculumReadRouter(deps: AppDeps): Router {
       const cw = await getDoc<CurriculumWorkspace>(db, C.curriculumWorkspaces, cwId);
       if (!cw) throw notFound("Curriculum not found");
       const [objectives, versions, tax] = await Promise.all([
-        listDocs<LearningObjective>(db.collection(C.objectives).where("curriculumWorkspaceId", "==", cwId).where("status", "==", "active").select("levelId", "trackId", "current.strand", "current.topic")),
+        listDocs<LearningObjective>(db.collection(C.objectives).where("curriculumWorkspaceId", "==", cwId).where("status", "==", "active").select("levelId", "trackId", "order", "current.strand", "current.topic")),
         listDocs<CurriculumVersion>(db.collection(C.versions).where("curriculumWorkspaceId", "==", cwId)),
         taxonomy(),
       ]);
-      const scopes = new Map<string, { levelId: string; trackId: string | null; count: number; strands: Map<string, { code: string | null; title: string | null; count: number }> }>();
+      const scopes = new Map<string, { levelId: string; trackId: string | null; count: number; strands: Map<string, { code: string | null; title: string | null; count: number; first: number }> }>();
       for (const o of objectives) {
         const key = `${o.levelId}__${o.trackId ?? ""}`;
         const scope = scopes.get(key) ?? { levelId: o.levelId, trackId: o.trackId ?? null, count: 0, strands: new Map() };
         scope.count++;
         const s = o.current?.strand ?? { code: null, title: null };
         const sk = `${s.code ?? ""}|${s.title ?? ""}`;
-        const strand = scope.strands.get(sk) ?? { code: s.code, title: s.title, count: 0 };
+        const strand = scope.strands.get(sk) ?? { code: s.code, title: s.title, count: 0, first: Number.MAX_SAFE_INTEGER };
         strand.count++;
+        strand.first = Math.min(strand.first, (o as { order?: number }).order ?? Number.MAX_SAFE_INTEGER);
         scope.strands.set(sk, strand);
         scopes.set(key, scope);
       }
@@ -121,7 +122,8 @@ export function curriculumReadRouter(deps: AppDeps): Router {
         framework: tax.frameworks.find((f) => f.id === cw.frameworkId) ?? null,
         levels: tax.levels.filter((l) => cw.levelIds.includes(l.id)),
         tracks: tax.tracks.filter((t) => cw.trackIds.includes(t.id)),
-        scopes: [...scopes.values()].map((s) => ({ ...s, strands: [...s.strands.values()] })),
+        // Strands in the order they appear in the official document.
+        scopes: [...scopes.values()].map((s) => ({ ...s, strands: [...s.strands.values()].sort((a, b) => a.first - b.first).map(({ first: _f, ...rest }) => rest) })),
         versions: versions.filter((v) => access.staff || APPROVED_VERSION_STATUSES.has(v.status)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
         staff: access.staff,
       });

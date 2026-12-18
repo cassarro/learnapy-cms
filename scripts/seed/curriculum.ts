@@ -52,6 +52,22 @@ export function engineContext(app: App): EngineContext {
   };
 }
 
+/**
+ * Runs due jobs until the queue is idle. A content-worker may be running against the
+ * same emulators and hold a job's lease, so wait for its jobs to finish as well.
+ */
+export async function settle(ctx: EngineContext, timeoutMs = 120_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    await drainJobs(ctx);
+    const busy = await ctx.db.collection(C.jobs).where("status", "in", ["queued", "running"]).get();
+    const now = new Date().toISOString();
+    if (!busy.docs.some((d) => d.data()["status"] === "running" || d.data()["runAfter"] <= now)) return;
+    if (Date.now() > deadline) throw new Error("Curriculum jobs did not settle in time");
+    await new Promise((r) => setTimeout(r, 300));
+  }
+}
+
 export interface ImportResult {
   file: string;
   outcome: string;
@@ -100,7 +116,7 @@ export async function importOfficialDocuments(ctx: EngineContext, opts: { prefer
     });
     results.push({ file: via === "pdf" ? d.file : d.fixture!, outcome: out.outcome, via });
   }
-  await drainJobs(ctx);
+  await settle(ctx);
   return results;
 }
 
@@ -119,7 +135,7 @@ async function approveCleanInitialImports(ctx: EngineContext, curriculumWorkspac
     await approveChangeSet(ctx, s.id, CURRICULUM_REVIEWER, { reason: "Seed: initial import reviewed locally" });
     approved.push(s.id);
   }
-  await drainJobs(ctx);
+  await settle(ctx);
   return { approved, left };
 }
 
@@ -140,10 +156,10 @@ async function seedDemoChangeReview(ctx: EngineContext): Promise<void> {
   const existing = await ctx.db.collection(C.versions).where("curriculumWorkspaceId", "==", "demo-fw--mathematics--stage").limit(1).get();
   if (!existing.empty) return;
   await upload("maths-y7-track-1.txt", "official", "v1");
-  await drainJobs(ctx);
+  await settle(ctx);
   await approveCleanInitialImports(ctx, "demo-fw--");
   await upload("maths-y7-track-1-v2.txt", "synthetic", "v2");
-  await drainJobs(ctx);
+  await settle(ctx);
 }
 
 const PACKAGES: { title: string; kind: PackageKind; status: PackageStatus; align: [number, "full" | "partial"][] }[] = [
@@ -194,6 +210,6 @@ export async function seedCurriculum(app: App, opts: { preferLocalPdfs: boolean 
   }
   await seedSyntheticPackages(ctx);
   await seedDemoChangeReview(ctx);
-  await drainJobs(ctx);
+  await settle(ctx);
   return { imported, approved, leftForReview: left };
 }
