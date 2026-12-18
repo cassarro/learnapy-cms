@@ -21,3 +21,6 @@ tests/e2e/.artifacts/
 .vscode/*
 !.vscode/extensions.json
 !apps/admin-web/.env.emulator
+
+# Full official curriculum documents (downloaded by hand, never committed; see docs/PHASE2-AUDIT.md §2.4)
+.local/

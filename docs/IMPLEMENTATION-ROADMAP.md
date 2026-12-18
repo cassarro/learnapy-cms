@@ -2,7 +2,7 @@
 
 Each phase ends with: green CI (lint, typecheck, unit, emulator integration, build, e2e), updated docs, and an `IMPLEMENTATION-LOG.md` entry with actual results. **A phase starts only after explicit approval.**
 
-## Phase 1 — Foundation (this phase)
+## Phase 1 — Foundation (done)
 - Monorepo, docs set, AGENTS.md.
 - Firebase Auth (emulator) sign-in/out, password recovery, protected routes, session handling.
 - Roles & permissions in `packages/domain`; server-side authorisation; organisation/workspace scopes.
@@ -12,11 +12,22 @@ Each phase ends with: green CI (lint, typecheck, unit, emulator integration, bui
 - Firestore/Storage deny-by-default rules + tests; emulator seed with synthetic data.
 - Authn/authz tests, Playwright e2e, GitHub Actions CI (no deploy).
 
-## Phase 2 — Curriculum modelling
-- Frameworks, subjects, levels/stages, strands, learning objectives (CRUD, versioned, status).
-- Import from CSV/JSON with validation preview; cross-framework objective mapping.
-- `workspace.manage` settings editing.
-- Exit criteria: two real frameworks (e.g. Malta primary maths, England KS2) modelled without code changes.
+## Phase 2 — Curriculum Intelligence Engine
+Replaces the earlier "curriculum modelling (CRUD + CSV import)" plan. Design: `docs/CURRICULUM-ENGINE.md`. Audit: `docs/PHASE2-AUDIT.md`.
+- Universal curriculum model (jurisdiction → framework → subject/stage/level/track → curriculum workspace), canonical and platform-level.
+- Platform curriculum roles (`curriculum_admin`, `curriculum_reviewer`); org roles `organisation_admin`, `viewer`.
+- Source registry, data-configured adapters (`html-index`, `manual-upload`), access and licensing gates.
+- Durable Firestore job queue, event outbox and scheduler tick in `content-worker`; Cloud Tasks-compatible task endpoint.
+- Extraction (PDF/HTML text, layout-profile interpreter behind an AI provider interface, schema validation, grounding check).
+- Stable objective IDs, immutable revisions, curriculum versions, change detection, review, approval with effective dates, rollback.
+- Content alignment (learning packages with explicit objective + revision mappings), impact analysis, coverage engine.
+- Delivery API `/delivery/v1` for approved curriculum (server-to-server).
+- Curriculum and Learning Objectives modules in the admin UI.
+- Exit criteria: Malta Mathematics Year 7 (CCP, Tracks 1–3) end-to-end; Maltese and Science validated with different document structures; the §15 scenario list covered by tests.
+
+## Phase 2.x — Curriculum follow-ups (need decisions, see `CURRICULUM-ENGINE.md` §13)
+- Automated Malta sync once access is permitted; real AI provider; OCR; Cloud Tasks/Scheduler provisioning; entitlements.
+- More Malta subjects and stages, XLSX Broad Learning Outcomes ingestion, cross-framework objective mapping.
 
 ## Phase 3 — Content authoring
 - Content Library (items + immutable versions), Activity Templates (schema-driven), Media Library (Cloud Storage, signed URLs, alt-text/licence required).
